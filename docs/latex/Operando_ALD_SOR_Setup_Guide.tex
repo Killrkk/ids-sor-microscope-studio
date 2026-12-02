@@ -1,0 +1,447 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mutedgray}\textit{Operando ALD SOR Setup Guide}}
+\fancyhead[R]{\small\color{mutedgray}\textit{Research Module 2 --- Technical Handbook}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\usepackage{amsmath, amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, separate-uncertainty=true, range-phrase=\text{--}, range-units=single}
+\DeclareSIUnit\cycle{cycle}
+\usepackage[version=4]{mhchem}
+
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, patterns, fit}
+
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{0F1C2E}
+\definecolor{accentblue}{HTML}{1B4F72}
+\definecolor{brightblue}{HTML}{0D5BD9}
+\definecolor{okgreen}{HTML}{137A43}
+\definecolor{warnorange}{HTML}{B85D00}
+\definecolor{dangerred}{HTML}{B71C1C}
+\definecolor{dangerbg}{HTML}{FDECEC}
+\definecolor{warnbg}{HTML}{FFF5EB}
+\definecolor{infobg}{HTML}{EFF6FC}
+\definecolor{mutedgray}{HTML}{526277}
+
+\usepackage[colorlinks=true, linkcolor=accentblue, urlcolor=brightblue]{hyperref}
+\usepackage[nameinlink, capitalise]{cleveref}
+
+\newcommand{\infobox}[2]{%
+    \par\vspace{6pt}\noindent
+    \begin{tikzpicture}
+        \node[rectangle, rounded corners=4pt, fill=infobg, draw=accentblue!55, line width=0.8pt,
+              inner sep=9pt, text width=\dimexpr\linewidth-20pt\relax, align=left] {%
+            {\bfseries\color{accentblue}#1}\par\vspace{3pt}#2%
+        };
+    \end{tikzpicture}
+    \par\vspace{6pt}
+}
+
+\newcommand{\dangerbox}[2]{%
+    \par\vspace{6pt}\noindent
+    \begin{tikzpicture}
+        \node[rectangle, rounded corners=4pt, fill=dangerbg, draw=dangerred!80, line width=1.0pt,
+              inner sep=9pt, text width=\dimexpr\linewidth-20pt\relax, align=left] {%
+            {\bfseries\color{dangerred}#1}\par\vspace{3pt}#2%
+        };
+    \end{tikzpicture}
+    \par\vspace{6pt}
+}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{0.2cm}
+
+    {\normalsize\bfseries\color{accentblue} COMPLETE TECHNICAL HANDBOOK \& LABORATORY REFERENCE\par}
+    \vspace{0.25cm}
+    \rule{\linewidth}{1.1pt}\\[0.4cm]
+    {\Huge\bfseries\color{navy} Operando ALD Surface Optical Reflectometry Setup\par}
+    \vspace{0.25cm}
+    {\large\color{mutedgray} Vacuum Architecture, Microscope Optics, IDS GigE Detection, Optical Physics \& Operating Procedures\par}
+    \vspace{0.3cm}
+    \rule{\linewidth}{1.1pt}
+
+    \vspace{0.65cm}
+
+    \begin{tabularx}{0.95\linewidth}{@{}l X@{}}
+        \toprule
+        \textbf{Project Scope} & Research Module~2 --- \textit{Operando} Surface Optical Reflectometry (SOR / 2D-SOR) for Atomic Layer Deposition (ALD) Processing \\
+        \textbf{Vacuum Pumping Train} & Oil-free \textbf{Dry Scroll Roughing Pump} ($\sim \SI{e-2}{\milli\bar}$) + Vibration-free \textbf{Sputter Ion UHV Pump} ($< \SI{e-8}{\milli\bar}$) isolated by UHV Gate Valve (\textbf{GV}) \\
+        \textbf{Optical Microscope} & \textbf{Navitar Zoom Microscope Lens} (\code{1-62136} assembly) viewing substrate through chamber optical viewport \\
+        \textbf{Imaging Detector} & \textbf{IDS UI-5260CP-M-GL Rev.~2.2} (Sony IMX249 1/1.2'' Global Shutter Monochrome CMOS, $1936 \times 1216$, 12-bit, \SI{5.86}{\micro\meter} pitch, S/N \code{4104577759}) \\
+        \textbf{Data Link \& Software} & Dedicated \SI{1}{Gbps} USB-to-GigE link (\code{192.168.20.1} $\leftrightarrow$ \code{192.168.20.10}) running \textbf{IDS SOR Microscope Studio v2.0} \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.6cm}
+    \infobox{What This Handbook Covers}{%
+        This reference consolidates everything needed to understand, assemble, commission, troubleshoot, and safely operate the \textit{operando} ALD Surface Optical Reflectometry apparatus:
+        \begin{itemize}
+            \item Full vacuum, optical, and network hardware architecture and verified component specifications.
+            \item Physics of ALD half-reactions, Fresnel/Airy thin-film optics, and McIntyre--Aspnes differential reflectance ($\Delta R/R$).
+            \item Vacuum cleanliness, pump-down crossover, and mandatory UHV gate-valve protection rules.
+            \item Step-by-step Standard Operating Procedures (SOPs) and printable pre-run commissioning checklists.
+        \end{itemize}
+    }
+
+    \vfill
+    {\small\color{mutedgray} Companion software manual: \code{IDS\_SOR\_Microscope\_User\_Manual.pdf}}
+\end{titlepage}
+
+% ============================================================================
+% TABLE OF CONTENTS
+% ============================================================================
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECTION 1
+% ============================================================================
+\section{Purpose and Scientific Motivation}
+
+Atomic Layer Deposition (ALD) synthesizes conformal thin films with sub-nanometer precision by splitting chemical vapor deposition into two alternating, self-limiting gas--surface half-reactions separated by inert purge or evacuation intervals. However, real ALD processes often deviate from ideal linear growth due to nucleation delays, island-like initial growth, incomplete precursor saturation, parasitic decomposition, or temperature-induced drift in optical constants.
+
+Conventional \textit{ex situ} metrology (post-deposition ellipsometry, X-ray reflectivity, or electron microscopy) requires breaking vacuum and transferring samples to separate instruments, hiding transient half-cycle dynamics. By contrast, \textbf{Surface Optical Reflectometry (SOR)} and spatially resolved \textbf{2D-SOR Reflectance Microscopy}:
+\begin{itemize}
+    \item Probe the growing surface \textbf{non-invasively in real time} through a single transparent vacuum viewport.
+    \item Operate seamlessly across more than ten orders of magnitude in pressure---from \textbf{ultra-high vacuum} ($< \SI{e-8}{\milli\bar}$) during baseline conditioning to \textbf{viscous-flow ALD pulsing} (\SIrange{0.1}{10}{\milli\bar}).
+    \item Avoid the two-viewport oblique polarization constraints of \textit{in situ} spectroscopic ellipsometry while directly resolving sub-nanometer surface modifications ($\Delta R/R \sim 10^{-4}\text{--}10^{-3}$ per cycle) and spatial film uniformity across a microscope field of view.
+\end{itemize}
+
+% ============================================================================
+% SECTION 2
+% ============================================================================
+\section{Complete System Architecture and Hardware Specifications}
+
+\subsection{Integrated Vacuum, Optical, and Acquisition Schematic}
+\Cref{fig:full_setup} illustrates the complete apparatus integrating the stainless-steel UHV/ALD vacuum chamber, oil-free two-stage pumping train, external Navitar zoom microscope, IDS UI-5260CP-M-GL GigE camera, and acquisition workstation.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.97\linewidth}{!}{%
+    \begin{tikzpicture}[
+        font=\sffamily\small,
+        box/.style={draw=accentblue, thick, rounded corners=3pt, fill=infobg, align=center, minimum height=0.95cm},
+        cam/.style={draw=okgreen, very thick, rounded corners=3pt, fill=okgreen!10, align=center, minimum height=0.95cm},
+        pump/.style={draw=black!80, thick, rounded corners=3pt, fill=gray!10, align=center, minimum width=3.8cm, minimum height=1.15cm},
+        valve/.style={draw=black!85, thick, fill=white, minimum width=0.6cm, minimum height=0.45cm, align=center},
+        pipe/.style={draw=black!75, line width=1.4pt},
+        beam/.style={draw=red!75!black, thick, -{Latex[length=2.2mm]}},
+        eth/.style={draw=brightblue, very thick, {Latex[length=2mm]}-{Latex[length=2mm]}}
+    ]
+        % Vacuum Chamber
+        \draw[draw=navy, very thick, rounded corners=4pt, fill=gray!5] (-2.9,-1.5) rectangle (2.3,1.3);
+        \node[anchor=north east, font=\sffamily\bfseries\small, text=accentblue, align=right] at (2.15,1.18) {UHV / ALD\\Vacuum Chamber};
+
+        % Heated Stage & Substrate
+        \draw[fill=gray!45, draw=black!80, thick] (-1.25,-0.85) rectangle (0.65,-0.45);
+        \node[font=\sffamily\scriptsize] at (-0.3,-0.65) {Heated Stage};
+        \draw[fill=accentblue!45, draw=accentblue!90!black, thick] (-1.0,-0.45) rectangle (0.4,-0.26);
+        \node[font=\sffamily\scriptsize, anchor=west] at (0.48,-0.35) {Substrate};
+
+        % Optical Viewport
+        \draw[fill=cyan!25, draw=accentblue, thick] (-1.05,1.3) rectangle (0.45,1.62);
+        \node[font=\sffamily\scriptsize, anchor=west, align=left] at (0.62,1.62) {Optical Viewport\\[-1pt]\tiny(AR / tilted \SIrange{1}{3}{\degree})};
+
+        % Beam splitter + Navitar + IDS Camera
+        \draw[fill=cyan!12, draw=accentblue, thick] (-0.65,2.45) rectangle (0.05,3.15);
+        \draw[accentblue, thick] (-0.65,2.45) -- (0.05,3.15);
+        \node[font=\sffamily\scriptsize, anchor=west] at (0.18,2.8) {Beam Splitter};
+
+        \node[box, minimum width=2.5cm] (src) at (-4.3,2.8) {\textbf{Illumination}\\[-1pt]\scriptsize Collimated LED / Laser};
+        \node[box, minimum width=3.2cm, minimum height=0.78cm] (lens) at (-0.3,4.0) {\textbf{Navitar Zoom Lens}\\[-1pt]\scriptsize Optical Assembly \code{1-62136}};
+        \node[cam, minimum width=3.6cm, minimum height=1.1cm] (cam) at (-0.3,5.45) {\textbf{IDS UI-5260CP-M-GL}\\[-1pt]\scriptsize 1936$\times$1216 Mono, 12-bit\\[-1pt]\tiny IP \code{192.168.20.10}};
+        \node[box, minimum width=3.8cm, minimum height=1.1cm] (pc) at (6.2,5.45) {\textbf{Acquisition PC}\\[-1pt]\scriptsize USB 2.5GbE (\code{192.168.20.1})\\[-1pt]\scriptsize IDS SOR Studio v2.0};
+
+        % Optical Rays & Ethernet
+        \draw[beam] (src.east) -- (-0.65,2.8);
+        \draw[beam] (-0.38,2.72) -- (-0.38,-0.26);
+        \draw[beam] (-0.22,-0.26) -- (-0.22,3.61);
+        \draw[beam] (lens.north) -- (cam.south);
+        \draw[eth] (cam.east) -- node[above=2pt, font=\sffamily\scriptsize\bfseries] {\SI{1}{Gbps} GigE} node[below=2pt, font=\sffamily\tiny\color{mutedgray}] {\code{ueye\_eth}} (pc.west);
+
+        % Precursor / Purge Gas Inlet
+        \node[box, minimum width=2.9cm] (gas) at (-6.3,0.25) {\textbf{ALD Manifold}\\[-1pt]\scriptsize Precursors A/B \& \ce{N2} Purge};
+        \draw[pipe] (gas.east) -- (-2.9,0.25);
+        \node[valve, font=\sffamily\tiny] at (-3.75,0.25) {ALD\\Valves};
+
+        % Vacuum Pressure Gauge
+        \draw[pipe] (2.3,0.55) -- (3.45,0.55);
+        \node[draw=black!85, thick, circle, fill=white, minimum size=0.7cm, font=\sffamily\bfseries\small] (gauge) at (3.8,0.55) {P};
+        \node[font=\sffamily\scriptsize, align=center, below=2pt of gauge] {Vacuum\\Gauge};
+
+        % Pumping Branch 1: Dry Scroll Pump
+        \draw[pipe] (-1.85,-1.5) -- (-1.85,-2.05) -- (-2.65,-2.05) -- (-2.65,-3.45);
+        \node[valve, font=\sffamily\scriptsize] (v_rough) at (-2.65,-2.65) {V1};
+        \node[font=\sffamily\scriptsize, align=right, left=4pt of v_rough] {Roughing Valve\\\& Flex Bellows};
+        \node[pump] (scroll) at (-2.65,-4.05) {\textbf{Dry Scroll Pump}\\[-1pt]\scriptsize Oil-free roughing ($\sim 10^{-2}$ mbar)};
+
+        % Pumping Branch 2: Sputter Ion Pump
+        \draw[pipe] (1.25,-1.5) -- (1.25,-2.05) -- (2.05,-2.05) -- (2.05,-3.45);
+        \node[valve, draw=dangerred, fill=dangerbg, font=\sffamily\scriptsize\bfseries, text=dangerred] (v_gate) at (2.05,-2.65) {GV};
+        \node[font=\sffamily\scriptsize, align=left, right=4pt of v_gate, text=dangerred!90!black] {\textbf{UHV Gate Valve}\\\textbf{(MUST close during ALD)}};
+        \node[pump] (ion) at (2.05,-4.05) {\textbf{Sputter Ion Pump}\\[-1pt]\scriptsize Vibration-free UHV ($< 10^{-8}$ mbar)};
+    \end{tikzpicture}%
+    }
+    \caption{Complete architecture of the \textit{operando} ALD Surface Optical Reflectometry setup showing vacuum pumping branches, critical UHV gate-valve isolation, Navitar zoom microscope, IDS UI-5260CP-M-GL detector, and dedicated GigE acquisition link.}
+    \label{fig:full_setup}
+\end{figure}
+
+\subsection{Commissioned Microscope Camera Hardware}
+\Cref{fig:cam_photo} shows the actual commissioned IDS GigE camera coupled to the Navitar microscope optics, and \Cref{tab:master_specs} summarizes every subsystem in the setup.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\linewidth]{camera_hardware.jpg}
+    \caption{Photograph of the commissioned \textbf{IDS UI-5260CP-M-GL Rev.~2.2} monochrome GigE camera (S/N \code{4104577759}, MAC \code{00:1B:A2:04:25:01}) mounted directly onto the Navitar zoom microscope lens assembly (\code{1-62136}) with dedicated Ethernet and power/I/O cabling.}
+    \label{fig:cam_photo}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Master hardware and software inventory for the \textit{operando} ALD optical monitoring system.}
+    \label{tab:master_specs}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        \textbf{Subsystem} & \textbf{Verified Model / Key Specifications} & \textbf{Status} \\
+        \midrule
+        Imaging Camera & \textbf{IDS UI-5260CP-M-GL Rev.~2.2}; Sony IMX249 1/1.2'' CMOS Global Shutter Monochrome; $1936 \times 1216$ (2.35 MP); \SI{5.86}{\micro\meter} pixel pitch; 8/12-bit ADC; Clear glass (\code{-GL}, no IR-cut); S/N \code{4104577759}; MAC \code{00:1B:A2:04:25:01} & \textcolor{okgreen}{\textbf{Commissioned}} \\
+        Microscope Lens & \textbf{Navitar Zoom Microscope Assembly} (adapter/tube \code{1-62136}); C-mount to IDS camera; long working distance for viewport access & \textcolor{okgreen}{\textbf{Connected}} \\
+        Network Link & Realtek USB 2.5GbE (\code{Ethernet 2}, static \code{192.168.20.1/24}) $\leftrightarrow$ Camera persistent IP \code{192.168.20.10/24} at \SI{1000}{Mbps} via IDS \code{ueye\_eth} & \textcolor{okgreen}{\textbf{Verified}} \\
+        Acquisition Suite & \textbf{IDS Software Suite v4.96.1} + \textbf{IDS SOR Microscope Studio v2.0} (\code{IDS\_SOR\_Microscope.exe} \& Windows Installer) & \textcolor{okgreen}{\textbf{Deployed}} \\
+        Vacuum Chamber & Stainless-steel UHV-compatible ConFlat (CF) chamber with substrate line-of-sight viewport and modular auxiliary ports & \textcolor{okgreen}{\textbf{Selected}} \\
+        Roughing Pump & Oil-free \textbf{Dry Scroll Pump} (PTFE tip seals, ultimate $\sim \SI{e-2}{\milli\bar}$) coupled via isolation valve (\textbf{V1}) and flexible bellows & \textcolor{warnorange}{\textbf{Integrating}} \\
+        UHV Pump & Vibration-free \textbf{Sputter Ion Pump} (cold-cathode Penning discharge, $< \SI{e-8}{\milli\bar}$) isolated by UHV Gate Valve (\textbf{GV}) & \textcolor{warnorange}{\textbf{Integrating}} \\
+        Optical Path & External collimated light source (LED/laser), beam splitter, AR-coated/tilted viewport, purge curtain / shutter (planned) & Planned \\
+        ALD Delivery & Precursor A/B \& \ce{N2}/Ar purge manifold with fast pneumatic ALD valves and heated substrate stage & Planned \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 3
+% ============================================================================
+\section{Optical Detector and Microscope Engineering}
+
+\subsection{Why the IDS UI-5260CP-M-GL Is Ideal for Operando 2D-SOR}
+Each letter in the model code \code{UI-5260CP-M-GL} corresponds to a specific optical advantage for thin-film reflectometry:
+\begin{itemize}
+    \item \textbf{\code{5260CP} (Sony IMX249 Global Shutter CMOS):} Unlike rolling-shutter cameras, a \textbf{global shutter} exposes all \num{2.35} million pixels simultaneously, preventing temporal skew across the wafer during rapid precursor pulses or transient mechanical disturbances. The large \SI{5.86}{\micro\meter} pixels offer high full-well capacity, which directly lowers photon shot noise $\propto 1/\sqrt{N_{\text{photons}}}$.
+    \item \textbf{\code{-M} (Monochrome Sensor):} Eliminating an RGB Bayer color filter array increases quantum efficiency by $\sim 3\times$, removes demosaicing interpolation artifacts, and yields exact radiometric linearity for monochromatic LED or laser illumination.
+    \item \textbf{\code{-GL} (Clear Glass Window, No IR-Cut Filter):} Retains full spectral sensitivity from near-UV through visible and near-infrared ($\sim \SIrange{350}{1000}{\nano\meter}$), allowing you to freely choose any probe wavelength $\lambda$ to maximize dielectric contrast for a given film/substrate system.
+    \item \textbf{True 12-bit Readout (\num{0}--\num{4095}):} Resolves subtle monolayer reflectance increments ($|\Delta R/R| \sim 10^{-4}$) without 8-bit quantization steps when combined with ROI spatial averaging and temporal frame averaging.
+\end{itemize}
+
+\subsection{Viewport Optics, Back-Reflection, and Fouling Mitigation}
+Two practical optical effects must be managed when imaging through a vacuum reactor viewport:
+\begin{enumerate}
+    \item \textbf{Window Back-Reflections:} Uncoated flat glass reflects $\sim 4\%$ per surface. Use an anti-reflection (AR) coated viewport matched to $\lambda$, and/or introduce a slight intentional tilt (\SIrange{1}{3}{\degree}) between the viewport normal and the substrate normal so specular window reflections walk off the Navitar acceptance cone and do not add stray background pedestal to the substrate signal.
+    \item \textbf{Parasitic Viewport Coating:} Because ALD is inherently conformal, reactive precursors will gradually deposit onto the interior viewport glass over dozens of cycles, creating a systematic drift indistinguishable from substrate film growth. Protect the inner window using either a localized inert \ce{N2}/Ar purge curtain sweeping across the glass or an internal mechanical shutter opened strictly during optical readout windows.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 4
+% ============================================================================
+\section{Physics and Mathematical Foundations}
+
+\subsection{ALD Self-Limiting Half-Reactions and Nucleation Regimes}
+In a canonical binary thermal ALD cycle---illustrated by trimethylaluminum (\ce{Al(CH3)3}, TMA) and water (\ce{H2O}) for amorphous \ce{Al2O3}---film growth proceeds via two self-terminating surface reactions:
+\begin{align}
+    \text{Half-reaction A:} \quad &\ce{|-OH^* + Al(CH3)3 (g) -> |-O-Al(CH3)2^* + CH4 (g)}, \\
+    \text{Half-reaction B:} \quad &\ce{|-O-Al(CH3)2^* + 2 H2O (g) -> |-O-Al(OH)2^* + 2 CH4 (g)},
+\end{align}
+yielding a steady-state growth per cycle (GPC) of typically \SIrange{0.05}{0.2}{\nano\meter\per\cycle}. Depending on initial reactive-site density, \textit{operando} SOR directly distinguishes \textbf{linear growth} (constant slope from cycle~1), \textbf{substrate-inhibited growth} (low initial slope / incubation delay before island coalescence), and \textbf{substrate-enhanced growth} (elevated initial GPC).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\sffamily\footnotesize]
+        % Axes
+        \draw[-{Latex[length=2.2mm]}, thick] (0,0) -- (11.6,0) node[right] {Time $t$ (ALD Half-Cycles)};
+        \draw[-{Latex[length=2.2mm]}, thick] (0,0) -- (0,3.3) node[above] {Signal $\Delta R / R$};
+
+        % Shaded pulse regions
+        \fill[brightblue!12] (1.0,0.03) rectangle (2.2,3.0);
+        \fill[okgreen!12]    (3.6,0.03) rectangle (4.8,3.0);
+        \fill[brightblue!12] (6.2,0.03) rectangle (7.4,3.0);
+        \fill[okgreen!12]    (8.8,0.03) rectangle (10.0,3.0);
+
+        \node[font=\sffamily\scriptsize\bfseries, text=brightblue] at (1.6,2.8) {Pulse A};
+        \node[font=\sffamily\scriptsize, text=mutedgray]           at (2.9,2.8) {Purge};
+        \node[font=\sffamily\scriptsize\bfseries, text=okgreen]    at (4.2,2.8) {Pulse B};
+        \node[font=\sffamily\scriptsize, text=mutedgray]           at (5.5,2.8) {Purge};
+        \node[font=\sffamily\scriptsize\bfseries, text=brightblue] at (6.8,2.8) {Pulse A};
+        \node[font=\sffamily\scriptsize, text=mutedgray]           at (8.1,2.8) {Purge};
+        \node[font=\sffamily\scriptsize\bfseries, text=okgreen]    at (9.4,2.8) {Pulse B};
+
+        % Staircase SOR trace
+        \draw[navy, very thick]
+            (0.1,0.5) -- (1.0,0.5) .. controls (1.3,1.05) .. (2.2,1.15) -- (3.6,1.15)
+            .. controls (3.9,1.35) .. (4.8,1.40) -- (6.2,1.40)
+            .. controls (6.5,1.95) .. (7.4,2.05) -- (8.8,2.05)
+            .. controls (9.1,2.25) .. (10.0,2.30) -- (11.2,2.30);
+
+        % Cycle GPC annotation
+        \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}, warnorange, thick] (10.6,1.40) -- (10.6,2.30)
+            node[midway, right, align=left, font=\sffamily\scriptsize\bfseries, text=warnorange] {1 ALD Cycle\\($\Delta R/R \sim 10^{-4}\text{--}10^{-3}$)};
+        \draw[dashed, warnorange!70] (6.2,1.40) -- (10.7,1.40);
+        \draw[dashed, warnorange!70] (10.0,2.30) -- (10.7,2.30);
+    \end{tikzpicture}
+    \caption{Conceptual \textit{operando} $\Delta R/R(t)$ staircase across sequential ALD precursor A / purge / co-reactant B half-cycles, resolving both self-limiting saturation plateaus and per-cycle thickness increments.}
+\end{figure}
+
+\subsection{Three-Phase Thin-Film Optics and McIntyre--Aspnes Linearization}
+Modeling the system as an ambient medium ($n_1 = 1$, $\varepsilon_1 = 1$), a uniform growing film of thickness $d$ and complex refractive index $\hat{n}_2 = n_2 + ik_2$ ($\hat{\varepsilon}_2 = \hat{n}_2^2$), and a semi-infinite substrate $\hat{n}_3 = n_3 + ik_3$ ($\hat{\varepsilon}_3 = \hat{n}_3^2$), the normal-incidence Fresnel amplitudes and exact Airy reflection amplitude are:
+\begin{equation}
+    r_{12} = \frac{n_1 - \hat{n}_2}{n_1 + \hat{n}_2}, \qquad
+    r_{23} = \frac{\hat{n}_2 - \hat{n}_3}{\hat{n}_2 + \hat{n}_3}, \qquad
+    r_{123}(d) = \frac{r_{12} + r_{23}e^{2i\beta}}{1 + r_{12}r_{23}e^{2i\beta}}, \qquad
+    \beta = \frac{2\pi d}{\lambda}\hat{n}_2,
+\end{equation}
+with intensity reflectance $R(d) = |r_{123}(d)|^2$. In the ultra-thin ALD regime ($d \ll \lambda$, typically $d \lesssim \SI{10}{\nano\meter}$ for visible light), first-order expansion gives the \textbf{McIntyre--Aspnes differential reflectance relation}:
+\begin{equation}
+    \frac{\Delta R}{R} \equiv \frac{R(d) - R(0)}{R(0)} \approx -\frac{8\pi d\, n_1}{\lambda}\, \operatorname{Im}\!\left(\frac{\hat{\varepsilon}_2 - \hat{\varepsilon}_3}{\varepsilon_1 - \hat{\varepsilon}_3}\right).
+\end{equation}
+Four core engineering insights follow directly from this equation:
+\begin{enumerate}
+    \item \textbf{Linear thickness metrology:} At fixed $\hat{\varepsilon}_2$, $\Delta R/R \propto d$, directly yielding GPC and incubation delay.
+    \item \textbf{Importance of an absorbing substrate ($\varepsilon_3'' \neq 0$):} For transparent films on strictly transparent substrates ($\varepsilon_2'' = \varepsilon_3'' = 0$), the first-order imaginary term vanishes and sensitivity drops to $(d/\lambda)^2$. Absorbing substrates (Si, metals, or engineered reflectors) maximize first-order contrast for dielectric oxides like \ce{Al2O3} or \ce{TiO2}.
+    \item \textbf{Wavelength selection:} Shorter wavelengths $\lambda$ amplify $\Delta R/R$ via $1/\lambda$ and substrate dispersion.
+    \item \textbf{Stability and bit-depth budget:} Detecting $|\Delta R/R| \sim 10^{-4}$ mandates vibration-free UHV pumping, oil-free cleanliness, 12-bit sensor readout, dark-frame subtraction, and reference-ROI normalization.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 5
+% ============================================================================
+\section{Vacuum Engineering, Assembly, and Safety Interlocks}
+
+\subsection{Why Two-Stage Oil-Free Pumping?}
+\begin{itemize}
+    \item \textbf{Dry Scroll Pump (Roughing \& Process Exhaust):} Uses dry PTFE tip seals with zero lubricating oil in the swept volume, preventing hydrocarbon backstreaming that would contaminate $\hat{\varepsilon}_2$, poison ALD nucleation sites, and haze optical viewports. Connected through a \textbf{flexible stainless-steel bellows} to decouple mechanical vibrations from the chamber and optical path.
+    \item \textbf{Sputter Ion Pump (UHV Conditioning \& Static Baseline):} Operates via magnetically confined cold-cathode Penning discharges and titanium sputtering with \textbf{zero moving parts}---providing both ultra-clean UHV ($< \SI{e-8}{\milli\bar}$) and \textbf{zero mechanical vibration} so optical beam wander is eliminated during baseline acquisition.
+\end{itemize}
+
+\dangerbox{CRITICAL VACUUM SAFETY INTERLOCKS --- READ BEFORE EVERY RUN}{%
+    \begin{enumerate}
+        \item \textbf{Never start the sputter ion pump at rough vacuum ($\sim \SI{e-2}{\milli\bar}$):} High gas density triggers runaway Penning discharge current and thermal overload. Always evacuate through the crossover regime to $\le \SI{e-3}{\milli\bar}$ (via an auxiliary turbomolecular/sorption stage or verified low-pressure start protocol) before energizing the ion pump.
+        \item \textbf{ALWAYS close UHV Gate Valve (\textbf{GV}) before admitting ANY ALD precursor or purge gas:} Reactive organometallic vapors (e.g., TMA) and viscous-flow pulses (\SIrange{0.1}{10}{\milli\bar}) will rapidly poison and permanently damage an exposed sputter ion pump. Route all ALD process gas strictly through the roughing/exhaust branch (with appropriate precursor trapping/scrubbing).
+    \end{enumerate}
+}
+
+\subsection{UHV Sealing Best Practices and Quantitative Diagnostics}
+\begin{itemize}
+    \item Handle all internal vacuum surfaces, flanges, and gaskets exclusively with powder-free nitrile gloves; wipe metal surfaces with high-purity isopropanol when required.
+    \item Inspect ConFlat (CF) knife-edges for scratches, always install \textbf{fresh OFHC copper gaskets}, and tighten flange bolts incrementally in a \textbf{star pattern}. Use clean Viton O-rings on KF roughing flanges.
+    \item \textbf{Rate-of-Rise (Isolation) Test:} After roughing and closing all valves, log $P(t)$ to compute combined leak + outgassing throughput $Q_{\text{total}} = V\,(\Delta P/\Delta t)$. A constant linear rise indicates a real external leak; a curving/saturating rise indicates internal outgassing or a trapped virtual leak.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Target vacuum commissioning benchmarks for the apparatus.}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabularx}{\linewidth}{@{}X l@{}}
+        \toprule
+        \textbf{Commissioning Metric} & \textbf{Target Specification} \\
+        \midrule
+        Dry scroll pump ultimate roughing pressure & $\lesssim \SI{5e-2}{\milli\bar}$ \\
+        Crossover pressure before energizing sputter ion pump & $\le \SI{e-3}{\milli\bar}$ \\
+        Sputter ion pump UHV base pressure (unbaked / baked) & $< \SI{e-8}{\milli\bar}$ \\
+        Baseline optical noise floor $\sigma(\Delta R/R)$ (static UHV, 30--60 min) & $\lesssim \num{1e-4}$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 6
+% ============================================================================
+\section{Standard Operating Procedures (SOPs)}
+
+\subsection{SOP 1: Pump-Down and Vacuum Conditioning}
+\begin{enumerate}
+    \item Confirm all CF/KF flanges are tightened, viewport is clean, and ALD precursor valves are closed.
+    \item Confirm UHV Gate Valve (\textbf{GV}) is closed; open Roughing Valve (\textbf{V1}) and start the dry scroll pump.
+    \item Pump from \SI{1013}{\milli\bar} to $\sim \SI{5e-2}{\milli\bar}$, then close \textbf{V1} to perform a rate-of-rise leak check.
+    \item Once leak-tight and brought to crossover pressure ($\le \SI{e-3}{\milli\bar}$), open \textbf{GV}, close \textbf{V1}, and energize the sputter ion pump to achieve UHV base pressure ($< \SI{e-8}{\milli\bar}$).
+\end{enumerate}
+
+\subsection{SOP 2: Optical Alignment and Baseline Stability Benchmark}
+\begin{enumerate}
+    \item Verify \code{Ethernet 2} is linked (\SI{1}{Gbps}, static \code{192.168.20.1/24}) and launch \code{IDS\_SOR\_Microscope.exe} once (wait \SIrange{4}{5}{\second}). Confirm live status shows \code{UI526xCP-M}, \code{192.168.20.10}, and temperature.
+    \item Switch to \textbf{12-bit} mode, align the illumination beam through the viewport onto the reference wafer (Si or Au), and focus the Navitar lens using \textbf{Focus Assist} (Peak-Hold bar).
+    \item Enter the Navitar magnification in \textbf{Calibration} ($\text{Scale} = 5.86/M\,\si{\micro\meter\per\text{px}}$).
+    \item Set \textbf{Gain = 0\%}, click \textbf{Auto} Exposure ($\sim 68\%$ full well), verify \textbf{Saturation = 0.00\%}, capture a \textbf{Dark Frame}, and click \textbf{Set R0 + 2D Map}.
+    \item Log $\Delta R/R$ for \SIrange{30}{60}{\minute} under static UHV (ion pump ON, scroll pump OFF) versus roughing/purge flow (scroll pump ON, \textbf{GV} CLOSED) to quantify mechanical vibration and thermal drift floors.
+\end{enumerate}
+
+\subsection{SOP 3: Operando ALD Deposition Run}
+\begin{enumerate}
+    \item \textbf{CRITICAL:} Close UHV Gate Valve (\textbf{GV}) completely and switch off/isolate the sputter ion pump from the reaction chamber. Open process exhaust through the dry scroll line (\textbf{V1}).
+    \item Bring the heated stage to target deposition temperature and stabilize carrier/purge \ce{N2} flow.
+    \item Re-verify focus (thermal stage expansion can shift focus slightly), re-check exposure, enable \textbf{Reference ROI Normalization} if available, and click \textbf{Set R0 + 2D Map}.
+    \item Enter the run name, click \textbf{Start CSV Log} (and optionally \textbf{Start Stack} for periodic 16-bit TIFFs), and stamp \textbf{ALD Event Markers} (\code{Pulse A}, \code{Purge}, \code{Pulse B}) during cycling. Switch between \textbf{Raw} and \textbf{2D-SOR $\Delta R/R$ Heatmap} to inspect spatial uniformity live.
+\end{enumerate}
+
+\subsection{SOP 4: Post-Run Shutdown}
+\begin{enumerate}
+    \item Complete final inert purge cycles until chamber pressure and precursor lines are fully cleared.
+    \item Stop CSV logging and Time-Lapse recording, save a final 16-bit TIFF + PNG snapshot, and click \textbf{Quit App} in IDS SOR Microscope Studio to release the camera cleanly.
+    \item Cool the heated stage before venting with dry \ce{N2} (never vent while hot or with \textbf{GV} open!).
+\end{enumerate}
+
+% ============================================================================
+% SECTION 7
+% ============================================================================
+\section{Printable Pre-Run Commissioning and Safety Checklist}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{@{}c l X@{}}
+        \toprule
+        \textbf{Done} & \textbf{Category} & \textbf{Verification Item} \\
+        \midrule
+        $\square$ & \textbf{Vacuum Safety} & UHV Gate Valve (\textbf{GV}) is \textbf{CLOSED} before opening any ALD precursor or purge valve. \\
+        $\square$ & \textbf{Vacuum Integrity} & Rate-of-rise isolation test passed; flexible bellows installed on scroll pump roughing line. \\
+        $\square$ & \textbf{Viewport Optics} & Viewport clean, back-reflection separated (\SIrange{1}{3}{\degree} tilt or AR), purge curtain / shutter ready. \\
+        $\square$ & \textbf{Camera Network} & \code{Ethernet 2} set to static \code{192.168.20.1/24}; camera paired at \code{192.168.20.10/24} (\SI{1000}{Mbps}). \\
+        $\square$ & \textbf{Exclusive Access} & \textbf{uEye Cockpit} closed; single instance of \code{IDS\_SOR\_Microscope.exe} running. \\
+        $\square$ & \textbf{Signal Quality} & \textbf{12-bit} active, \textbf{Gain = 0\%}, \textbf{Auto-Exposure} $\approx 68\%$ full scale, \textbf{Saturation = 0.00\%}. \\
+        $\square$ & \textbf{Calibration} & Navitar scale ($\mu\text{m/px}$) set, \textbf{Dark Frame} captured (\code{Dark Sub: ON}), \textbf{Focus} peaked. \\
+        $\square$ & \textbf{Baseline \& Log} & \textbf{Sample ROI} (+ optional \textbf{Ref ROI}) placed, \textbf{Set R0 + 2D Map} clicked, $\sigma_{60}(\Delta R/R)$ verified, \textbf{CSV Log} started. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\end{document}

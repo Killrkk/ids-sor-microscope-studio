@@ -1,0 +1,429 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mutedgray}\textit{IDS SOR Microscope Studio v2.0 --- User Manual}}
+\fancyhead[R]{\small\color{mutedgray}\textit{Operando ALD \& 2D-SOR Acquisition}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\usepackage{amsmath, amssymb}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, separate-uncertainty=true, range-phrase=\text{--}, range-units=single}
+\usepackage[version=4]{mhchem}
+
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit}
+
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{0F1C2E}
+\definecolor{accentblue}{HTML}{1B4F72}
+\definecolor{brightblue}{HTML}{0D5BD9}
+\definecolor{okgreen}{HTML}{137A43}
+\definecolor{warnorange}{HTML}{B85D00}
+\definecolor{warnbg}{HTML}{FFF5EB}
+\definecolor{infobg}{HTML}{EFF6FC}
+\definecolor{codebg}{HTML}{F3F5F8}
+\definecolor{mutedgray}{HTML}{526277}
+
+\usepackage[colorlinks=true, linkcolor=accentblue, urlcolor=brightblue]{hyperref}
+\usepackage[nameinlink, capitalise]{cleveref}
+
+% Styled callout boxes using TikZ (zero external tcolorbox dependency)
+\newcommand{\infobox}[2]{%
+    \par\vspace{6pt}\noindent
+    \begin{tikzpicture}
+        \node[rectangle, rounded corners=4pt, fill=infobg, draw=accentblue!55, line width=0.8pt,
+              inner sep=9pt, text width=\dimexpr\linewidth-20pt\relax, align=left] {%
+            {\bfseries\color{accentblue}#1}\par\vspace{3pt}#2%
+        };
+    \end{tikzpicture}
+    \par\vspace{6pt}
+}
+
+\newcommand{\warnbox}[2]{%
+    \par\vspace{6pt}\noindent
+    \begin{tikzpicture}
+        \node[rectangle, rounded corners=4pt, fill=warnbg, draw=warnorange!75, line width=0.9pt,
+              inner sep=9pt, text width=\dimexpr\linewidth-20pt\relax, align=left] {%
+            {\bfseries\color{warnorange}#1}\par\vspace{3pt}#2%
+        };
+    \end{tikzpicture}
+    \par\vspace{6pt}
+}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{0.2cm}
+
+    \includegraphics[width=2.1cm]{app_icon.png}\\[0.45cm]
+
+    {\large\bfseries\color{accentblue} SOFTWARE USER MANUAL\par}
+    \vspace{0.25cm}
+    \rule{\linewidth}{1.1pt}\\[0.4cm]
+    {\Huge\bfseries\color{navy} IDS SOR Microscope Studio\par}
+    \vspace{0.2cm}
+    {\large\color{mutedgray} Version 2.0 --- Operando ALD \& 2D Surface Optical Reflectometry Suite\par}
+    \vspace{0.3cm}
+    \rule{\linewidth}{1.1pt}
+
+    \vspace{0.7cm}
+
+    \begin{tabularx}{0.94\linewidth}{@{}l X@{}}
+        \toprule
+        \textbf{Application Package} & \code{IDS\_SOR\_Microscope\_Setup.exe} (Windows Installer) \& \code{IDS\_SOR\_Microscope.exe} (Portable) \\
+        \textbf{Supported Platform} & Windows 10 / Windows 11 (64-bit, zero-admin install) \\
+        \textbf{Primary Camera} & IDS uEye GigE / USB Cameras (verified on \textbf{IDS UI-5260CP-M-GL Rev.~2.2}, $1936 \times 1216$, 8/12-bit Monochrome) \\
+        \textbf{Required Driver} & IDS Software Suite v4.96.1 or newer (\code{uEye\_api\_64.dll}) for live cameras; offline Demo Mode requires no driver \\
+        \textbf{Default Interface} & Local Web UI at \code{http://127.0.0.1:8765} (auto-launched) \\
+        \textbf{Default Data Folder} & \code{Documents\textbackslash IDS\_SOR\_Microscope\_Data\textbackslash} \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.65cm}
+    \infobox{Quick-Start Summary}{%
+        \begin{enumerate}
+            \item Run \code{IDS\_SOR\_Microscope\_Setup.exe} on any Windows 10/11 PC (no administrator password required), or double-click the portable \code{IDS\_SOR\_Microscope.exe}.
+            \item Wait \SIrange{4}{5}{\second} after double-clicking once; your default browser opens automatically to the live microscope dashboard (\code{http://127.0.0.1:8765}).
+            \item Select \textbf{12-bit} mode, adjust \textbf{Exposure} (or click \textbf{Auto}), drag your \textbf{Sample ROI}, click \textbf{Set R0 + 2D Map}, and click \textbf{Start CSV Log} to monitor real-time $\Delta R/R$ during Atomic Layer Deposition.
+            \item Always close the application using the red \textbf{Quit App} button in the top-right corner so the IDS camera is released cleanly.
+        \end{enumerate}
+    }
+
+    \vfill
+    {\small\color{mutedgray} Research Module~2 --- Operando Surface Optical Reflectometry for ALD Processing}
+\end{titlepage}
+
+% ============================================================================
+% TABLE OF CONTENTS
+% ============================================================================
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECTION 1
+% ============================================================================
+\section{Overview and System Requirements}
+
+\textbf{IDS SOR Microscope Studio v2.0} is a self-contained Windows scientific acquisition suite engineered for real-time \textit{operando} monitoring of Atomic Layer Deposition (ALD) and 2D Surface Optical Reflectometry (2D-SOR). Rather than relying on fragile scripts or external Python installations, the application bundles a high-speed camera acquisition engine with a modern browser-based laboratory interface inside a single Windows executable.
+
+\subsection{Key Capabilities}
+\begin{itemize}
+    \item \textbf{True 12-bit and 8-bit sensor readout:} Switches seamlessly between 8-bit (\num{0}--\num{255}) and 12-bit (\num{0}--\num{4095}) monochrome acquisition with lossless 16-bit TIFF export.
+    \item \textbf{Low-noise reflectance conditioning:} Real-time rolling frame averaging ($1\times$ to $32\times$), 8-frame dark-frame subtraction ($I_{\text{dark}}$), and dual-ROI drift normalization ($R_{\text{sample}} / R_{\text{ref}}$).
+    \item \textbf{Spatially resolved 2D-SOR $\Delta R/R$ heatmap:} Live false-color differential reflectance imaging across the full field of view with an on-image calibrated colorbar.
+    \item \textbf{Optical alignment and focus tools:} Combined Tenengrad + Laplacian focus sharpness meter with peak-hold indicator, 64-bin intensity histogram with saturation alerts, horizontal ROI line profile, crosshair, and calibrated $\mu\text{m/px}$ scale bar.
+    \item \textbf{Operando ALD logging suite:} Live rolling noise floor $\sigma_{60}(\Delta R/R)$, one-click ALD event markers (\code{Pulse A}, \code{Purge}, \code{Pulse B}, \code{GV Closed}, custom labels) plotted on the live trace and written to CSV, plus an automated time-lapse stack recorder.
+    \item \textbf{Graceful Demo Mode:} Launches cleanly on any Windows PC even when no IDS camera or driver is present, providing a synthetic ALD wafer simulation for training, demonstrations, and offline workflow testing.
+\end{itemize}
+
+\subsection{System Requirements}
+\begin{table}[H]
+    \centering
+    \caption{Hardware and software requirements for IDS SOR Microscope Studio v2.0.}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\linewidth}{@{}l X@{}}
+        \toprule
+        \textbf{Component} & \textbf{Requirement / Recommendation} \\
+        \midrule
+        Operating System & Windows 10 or Windows 11 (64-bit). No Python installation required. \\
+        Browser & Any modern Chromium, Edge, or Firefox browser (auto-launched). \\
+        Camera Driver & \textbf{IDS Software Suite v4.96.1+} (Windows 64-bit) providing \code{uEye\_api\_64.dll} and \code{ueye\_eth}. Download: \url{https://en.ids-imaging.com/download-ueye.html}. \\
+        Network Link & Dedicated \SI{1}{Gbps} Ethernet port or USB-to-GigE adapter (e.g., Realtek USB 2.5GbE) with static IPv4 address on the camera's subnet. \\
+        Disk Space & \SI{\sim 150}{\mega\byte} for installation; additional space in \code{Documents} for 16-bit TIFF stacks (\SI{\sim 4.7}{\mega\byte} per full-resolution 12-bit frame). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 2
+% ============================================================================
+\section{Installation and Camera Network Setup}
+
+\subsection{Installing the Software on Any Windows PC}
+Two standalone executables are supplied inside \code{IDS\_SOR\_Microscope\textbackslash dist\textbackslash}:
+
+\begin{enumerate}
+    \item \textbf{Windows Setup Installer (\code{IDS\_SOR\_Microscope\_Setup.exe}, recommended):}
+    \begin{itemize}
+        \item Double-click \code{IDS\_SOR\_Microscope\_Setup.exe}. No Administrator password is required (suitable for locked-down university/lab PCs).
+        \item The setup wizard checks whether \code{uEye\_api\_64.dll} is installed on the computer. If missing, it displays a direct button to download IDS Software Suite while still allowing installation.
+        \item Choose the install directory (default: \code{\%LOCALAPPDATA\%\textbackslash IDS\_SOR\_Microscope}), check \textbf{Create Desktop shortcut} and \textbf{Create Start Menu shortcut}, and click \textbf{Install}.
+        \item To uninstall later, use Windows \textbf{Settings $\rightarrow$ Apps $\rightarrow$ Installed apps $\rightarrow$ IDS SOR Microscope Studio} or run \code{Uninstall.bat} in the install directory.
+    \end{itemize}
+    \item \textbf{Portable Single-File Executable (\code{IDS\_SOR\_Microscope.exe}):}
+    \begin{itemize}
+        \item Copy \code{IDS\_SOR\_Microscope.exe} to a USB stick or any folder and double-click directly---no installation step is needed.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Installing the IDS uEye Driver on a New Computer}
+When deploying on a new PC that will connect to a physical IDS uEye camera (\code{UI-1xxx}, \code{UI-3xxx}, or \code{UI-5xxx}):
+\begin{enumerate}
+    \item Download \textbf{IDS Software Suite (Windows 64-bit, v4.96.1 or newer)} from \url{https://en.ids-imaging.com/download-ueye.html}. Version 4.96.1+ is required for \code{UI-5260CP Rev.~2.2} hardware.
+    \item Run the installer with default options (ensuring the \textbf{GigE uEye Ethernet driver} \code{ueye\_eth} is enabled).
+\end{enumerate}
+
+\subsection{GigE Direct-Connection Network Configuration}
+IDS uEye GigE cameras connected directly to a laptop via a USB-to-Ethernet adapter require a \textbf{static IPv4 address} (outside the \code{169.254.x.x} link-local range) on the dedicated camera adapter so the \code{ueye\_eth} kernel driver can pair with the camera.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.98\linewidth}{!}{%
+    \begin{tikzpicture}[
+        box/.style={draw=accentblue, thick, rounded corners=4pt, fill=infobg, align=center, minimum height=1.45cm, inner sep=9pt, font=\sffamily\small},
+        cam/.style={draw=okgreen, thick, rounded corners=4pt, fill=okgreen!8, align=center, minimum height=1.45cm, inner sep=9pt, font=\sffamily\small},
+        link/.style={draw=navy, very thick, {Latex[length=2.2mm]}-{Latex[length=2.2mm]}}
+    ]
+        \node[box] (pc) {\textbf{Host PC / Laptop}\\USB 2.5GbE Adapter (\code{Ethernet 2})\\Static IP: \code{192.168.20.1 / 24}\\DHCP: Disabled};
+        \node[cam, right=4.4cm of pc] (cam) {\textbf{IDS UI-5260CP-M-GL}\\S/N \code{4104577759} \; MAC \code{00:1B:A2:04:25:01}\\Persistent IP: \code{192.168.20.10 / 24}\\AutoCfg Range: \code{.10 -- .20}};
+        \draw[link] (pc.east) -- node[above=3pt, align=center, font=\sffamily\scriptsize\bfseries] {Direct Cat6 Ethernet\\(\SI{1}{Gbps})} node[below=3pt, font=\sffamily\scriptsize\color{mutedgray}] {IDS \code{ueye\_eth} Filter Driver} (cam.west);
+    \end{tikzpicture}%
+    }
+    \caption{Verified direct GigE network topology between the host USB-Ethernet adapter and the IDS UI-5260CP-M-GL camera.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Automated setup:} Right-click \code{fix\_camera\_network.bat} (in the project folder) $\rightarrow$ \textbf{Run as administrator}. It configures \code{Ethernet 2} to \code{192.168.20.1 / 255.255.255.0}, restarts the adapter and \code{ueye\_eth} driver, and assigns \code{192.168.20.10} to the camera.
+    \item \textbf{Manual setup on another PC:} Set the camera's Ethernet adapter in Windows Settings to static IPv4 \code{192.168.20.1}, subnet mask \code{255.255.255.0} (leave gateway/DNS blank), unplug/replug the adapter so \code{ueye\_eth} refreshes, and open \textbf{IDS Camera Manager} $\rightarrow$ \textbf{Automatic ETH configuration}.
+    \item \textbf{Starter firmware upload:} On first connection to a new IDS Software Suite version, the app automatically passes \code{IS\_ALLOW\_STARTER\_FW\_UPLOAD}. Do not unplug camera power during this one-time \SIrange{15}{25}{\second} upload.
+\end{itemize}
+
+% ============================================================================
+% SECTION 3
+% ============================================================================
+\section{Launching, Connecting, and Safely Closing}
+
+\warnbox{Important Launch \& Shutdown Rules}{%
+    \begin{itemize}
+        \item \textbf{Double-click once and wait \SIrange{4}{5}{\second}:} Because \code{IDS\_SOR\_Microscope.exe} is a self-contained single-file executable, Windows takes a few seconds to unpack it before opening \code{http://127.0.0.1:8765} in your browser. Double-clicking repeatedly launches multiple instances that compete for the camera (\code{IS\_DEVICE\_IN\_USE}).
+        \item \textbf{Exclusive camera access:} Close \textbf{uEye Cockpit} before launching the studio; only one program can open an IDS uEye camera at a time.
+        \item \textbf{Clean exit:} Always click the red \textbf{Quit App} button in the top-right header when finished. This flushes any active CSV log, stops the server, and releases the camera immediately. If you already closed the browser tab, stop the process via Task Manager or run \code{taskkill /F /IM IDS\_SOR\_Microscope.exe}.
+    \end{itemize}
+}
+
+\subsection{Command-Line Options (Optional for Power Users)}
+The executable also accepts optional flags when launched from PowerShell or a custom shortcut:
+\begin{itemize}
+    \item \code{{-}{-}port 8765}: Preferred localhost port (automatically selects the next free port if busy).
+    \item \code{{-}{-}data-dir "D:\textbackslash MyALDData"}: Override the default output folder (\code{Documents\textbackslash IDS\_SOR\_Microscope\_Data}).
+    \item \code{{-}{-}demo}: Force offline Demo Simulator Mode (useful for training or presentations without a camera).
+    \item \code{{-}{-}no-browser}: Start the server silently without automatically launching a browser tab.
+\end{itemize}
+
+% ============================================================================
+% SECTION 4
+% ============================================================================
+\section{User Interface Walkthrough}
+
+\Cref{fig:ui_layout} maps the five functional zones of the IDS SOR Microscope Studio workspace. The interface adapts automatically to Windows light and dark color schemes.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.98\linewidth}{!}{%
+    \begin{tikzpicture}[
+        font=\sffamily\footnotesize,
+        zone/.style={draw=accentblue, thick, rounded corners=3pt, fill=infobg, align=center},
+        stage/.style={draw=navy, very thick, rounded corners=3pt, fill=navy!90, text=white, align=center},
+        side/.style={draw=accentblue!80, thick, rounded corners=3pt, fill=codebg, align=left}
+    ]
+        % Header
+        \node[zone, minimum width=16.6cm, minimum height=0.85cm, fill=navy, text=white] (hdr) at (0.2, 5.2)
+            {\textbf{Top Header:} App Version \;|\; Live Camera / Demo Pill (Sensor, Resolution, Bit-Depth) \;|\; FPS \;|\; Temp (\si{\celsius}) \;|\; Camera \& HW \;|\; Calibration \;|\; Captures \;|\; \textcolor{red!60}{\textbf{Quit App}}};
+
+        % Toolbar
+        \node[zone, minimum width=10.8cm, minimum height=0.65cm] (tb) at (-2.7, 4.2)
+            {\tiny\textbf{Stage Toolbar:} View Mode (Raw / Stretch / 2D-SOR / Sat / LUT) \;|\; Drag Sample vs Ref ROI \;|\; Crosshair \;|\; Scale Bar};
+
+        % Live Stage
+        \node[stage, minimum width=10.8cm, minimum height=4.4cm] (stg) at (-2.7, 1.5)
+            {\textbf{Live Microscope Viewport (MJPEG Stream)}\\[4pt]
+             \scriptsize Click \& drag directly on image to position ROIs};
+
+        % Sample & Ref ROI overlays inside stage
+        \draw[okgreen!85!white, very thick] (-3.5, 0.7) rectangle (-1.5, 2.3);
+        \node[font=\sffamily\tiny\bfseries, text=okgreen!75!white, anchor=south west] at (-3.5, 2.3) {SAMPLE ROI};
+        \draw[cyan!80!white, thick, dashed] (-7.3, 2.2) rectangle (-5.8, 3.2);
+        \node[font=\sffamily\tiny\bfseries, text=cyan!80!white, anchor=south west] at (-7.3, 3.2) {REF ROI};
+        \draw[white, very thick] (1.2, -0.3) -- (2.4, -0.3);
+        \node[font=\sffamily\tiny, text=white, anchor=south] at (1.8, -0.25) {Scale Bar (\si{\micro\meter})};
+
+        % Diagnostics Strip (3 panels)
+        \node[zone, minimum width=4.6cm, minimum height=1.85cm] (ts) at (-5.8, -1.9)
+            {\textbf{Operando Trace}\\$\Delta R/R(t)$ or $R(t)$\\+ ALD Marker Lines\\(30s / 2m / 10m / All)};
+        \node[zone, minimum width=3.0cm, minimum height=1.85cm] (hist) at (-1.8, -1.9)
+            {\textbf{64-Bin Histogram}\\Log-scaled counts\\+ Saturation \% alert};
+        \node[zone, minimum width=3.0cm, minimum height=1.85cm] (foc) at (1.45, -1.9)
+            {\textbf{Line Profile \&}\\\textbf{Focus Assist}\\Sharpness + Peak-Hold};
+
+        % Right Sidebar (3 cards)
+        \node[side, minimum width=4.9cm, minimum height=2.2cm, text width=4.4cm] (m1) at (6.0, 3.45)
+            {\textbf{1. Operando SOR Metrics}\\\scriptsize $\bullet$ Live $\Delta R/R$ (\% \& sci.)\\$\bullet$ Sample ROI $R \pm \sigma$\\$\bullet$ Noise floor $\sigma_{60}(\Delta R/R)$\\$\bullet$ Ref ROI / $R_0$ / Min--Max};
+        \node[side, minimum width=4.9cm, minimum height=3.1cm, text width=4.4cm] (m2) at (6.0, 0.55)
+            {\textbf{2. Sensor \& Conditioning}\\\scriptsize $\bullet$ 8-bit / 12-bit selector\\$\bullet$ Frame Avg ($1\times$--$32\times$)\\$\bullet$ Exposure + One-Shot Auto\\$\bullet$ Hardware Gain (\%)\\$\bullet$ Ref-ROI Normalization\\$\bullet$ Set $R_0$ + 2D Map / Dark Sub};
+        \node[side, minimum width=4.9cm, minimum height=2.3cm, text width=4.4cm] (m3) at (6.0, -2.35)
+            {\textbf{3. ALD Experiment \& Log}\\\scriptsize $\bullet$ Experiment name\\$\bullet$ Event Markers (Pulse A/B)\\$\bullet$ Save 16-bit TIFF + PNG\\$\bullet$ Start/Stop CSV Log\\$\bullet$ Time-Lapse Stack Recorder};
+    \end{tikzpicture}%
+    }
+    \caption{Functional architecture of the IDS SOR Microscope Studio v2.0 interface.}
+    \label{fig:ui_layout}
+\end{figure}
+
+\subsection{Header Modals}
+\begin{itemize}
+    \item \textbf{Camera \& Hardware:} Displays live mode, serial number, camera IP, Ethernet link speed (\si{Mbps}), IDS driver status, detected camera selector, \textbf{Connect / Rescan}, \textbf{Demo Mode} toggle, and low-level timing controls (\textbf{Target FPS} and \textbf{Pixel Clock} in \si{\mega\hertz}).
+    \item \textbf{Calibration:} Sets spatial scale ($\mu\text{m/pixel}$) either directly or via total optical magnification $M$ using the Sony IMX249 pixel pitch (\SI{5.86}{\micro\meter}):
+    \begin{equation}
+        \text{Scale } (\si{\micro\meter\per\text{px}}) = \frac{5.86}{M}.
+    \end{equation}
+    \item \textbf{Captures \& Logs:} Lists the most recent 80 saved TIFF/PNG snapshots, CSV logs, and metadata JSON files under your data directory with one-click browser download links.
+\end{itemize}
+
+% ============================================================================
+% SECTION 5
+% ============================================================================
+\section{Display Modes and Optical Alignment Tools}
+
+Display modes affect only the live browser preview (and annotated PNGs); raw TIFF exports and quantitative $\Delta R/R$ calculations always use the unmodified linear sensor data.
+
+\begin{table}[H]
+    \centering
+    \caption{Available live visualization modes in IDS SOR Microscope Studio.}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\linewidth}{@{}l X@{}}
+        \toprule
+        \textbf{View Mode} & \textbf{Purpose and Laboratory Use} \\
+        \midrule
+        \textbf{Raw Grayscale} & Linear intensity mapping from sensor full scale (\num{0}--\num{255} or \num{0}--\num{4095}). Best for verifying true exposure brightness. \\
+        \textbf{Auto-Contrast Preview} & Stretches the \num{1}\textsuperscript{st}--\num{99.5}\textsuperscript{th} percentiles to full display contrast. Useful for inspecting faint surface morphology or alignment marks under dim illumination. \\
+        \textbf{2D-SOR $\Delta R/R$ Heatmap} & Computes pixel-by-pixel differential reflectance $\frac{I(x,y) - I_0(x,y)}{I_0(x,y)} \times 100\%$ against the stored 2D baseline frame $I_0(x,y)$, rendered in a Turbo colormap with a live colorbar and selectable $\pm 0.25\%$ to $\pm 10\%$ scale. Reveals spatial non-uniformities, nucleation islands, or gas-flow gradients across the sample. \\
+        \textbf{Saturation / Clipping Check} & Highlights saturated pixels ($\ge 99\%$ full scale) in \textcolor{red}{\textbf{red}} and dark-crushed pixels ($\le 0.5\%$) in \textcolor{brightblue}{\textbf{blue}}. Always verify zero red pixels inside your ROIs before starting an ALD run. \\
+        \textbf{Inferno / Viridis} & Perceptually uniform false-color LUTs for visualizing subtle intensity gradients across reflective substrates. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Focusing Through the Vacuum Viewport}
+\begin{enumerate}
+    \item Drag the green \textbf{Sample ROI} over a sharp wafer edge, scratch, alignment grid, or patterned feature.
+    \item Click \textbf{Reset Peak} in the \textbf{ROI Profile \& Focus Assist} panel.
+    \item Slowly sweep the Navitar lens focus ring while watching the \textbf{Sharpness} score and green progress bar (which compares current sharpness against the highest value observed since reset). Stop where the score stays at \SIrange{98}{100}{\percent} of the peak and the horizontal line profile shows the steepest edge transition.
+\end{enumerate}
+
+% ============================================================================
+% SECTION 6
+% ============================================================================
+\section{Sensor Settings and Signal Conditioning}
+
+Because a single ALD monolayer ($\sim \SI{0.1}{\nano\meter}$) typically generates a relative reflectance shift of $|\Delta R/R| \sim 10^{-4}\text{--}10^{-3}$, maximizing signal-to-noise ratio (SNR) without saturating the sensor is critical:
+
+\begin{itemize}
+    \item \textbf{8-bit vs.~True 12-bit Mode:} In 8-bit mode, one digital count at mid-scale ($I \approx 180$) corresponds to a quantization step of $1/180 \approx 5.5 \times 10^{-3}$---larger than a single ALD cycle! Switching to \textbf{12-bit mode} (\code{IS\_CM\_MONO12}, \num{0}--\num{4095}) reduces quantization noise by $16\times$ (to $\sim 3.5 \times 10^{-4}$ per pixel, and $< 10^{-5}$ when averaged over a $400 \times 400$ ROI). \textbf{Always use 12-bit mode for quantitative ALD runs.}
+    \item \textbf{Exposure \& One-Shot Auto-Exposure:} Click \textbf{Auto} next to Exposure to automatically iterate exposure time until the Sample ROI reaches $\sim 68\%$ of sensor full scale---maximizing photoelectron count while preserving headroom for rising reflectance during film growth. Keep \textbf{Hardware Gain} at \SI{0}{\percent} whenever illumination permits to avoid amplifying readout noise.
+    \item \textbf{Frame Averaging ($1\times$ to $32\times$):} Computes a rolling float32 mean over the latest $N$ frames, suppressing random photon shot noise and camera read noise by a factor of $1/\sqrt{N}$ (e.g., $N = 16$ lowers noise by $4\times$).
+    \item \textbf{Dark-Frame Subtraction ($I_{\text{dark}}$):} Block the optical beam or turn off the illumination LED/laser and click \textbf{Capture Dark Frame}. The studio averages 8 dark frames into $I_{\text{dark}}(x,y)$ and subtracts sensor dark offset and hot-pixel pedestals from every subsequent frame.
+    \item \textbf{Dual-ROI Drift Normalization ($R_{\text{sample}} / R_{\text{ref}}$):} Enable \textbf{Normalize by Reference ROI}, select \textbf{Drag Ref ROI}, and position the cyan box over an inert/shielded reference reflector (or beam-splitter monitor spot) in the field of view. The software then tracks:
+    \begin{equation}
+        R_{\text{norm}}(t) = \frac{I_{\text{sample}}(t) - I_{\text{dark,sample}}}{I_{\text{ref}}(t) - I_{\text{dark,ref}}}, \qquad
+        \frac{\Delta R}{R}(t) = \frac{R_{\text{norm}}(t) - R_0}{R_0},
+    \end{equation}
+    which cancels common-mode LED/laser power fluctuations and slow thermal intensity drift.
+    \item \textbf{Setting the Baseline (\code{Set R0 + 2D Map}):} Stores both the scalar baseline $R_0$ (for the live trace and CSV $\Delta R/R$ column) and the full 2D reference image $I_0(x,y)$ (required for the live \textbf{2D-SOR $\Delta R/R$ Heatmap}).
+\end{itemize}
+
+% ============================================================================
+% SECTION 7
+% ============================================================================
+\section{Running an Operando ALD Experiment and Data Output}
+
+\subsection{Recommended Operando Acquisition Workflow}
+\begin{enumerate}
+    \item Enter a descriptive \textbf{Experiment / Sample Name} (e.g., \code{Si\_Al2O3\_200C\_Run01}). All files for this run are grouped in \code{Documents\textbackslash IDS\_SOR\_Microscope\_Data\textbackslash <ExperimentName>\textbackslash}.
+    \item Switch \textbf{Bit Depth} to \textbf{12-bit} and set \textbf{Frame Averaging} to \textbf{4$\times$} or \textbf{8$\times$}.
+    \item Focus the Navitar microscope onto the substrate using \textbf{Focus Assist}.
+    \item With illumination on, set \textbf{Gain = 0\%}, click \textbf{Auto} Exposure, and confirm \textbf{Saturation = 0.00\%} using \textbf{Saturation / Clipping Check}.
+    \item Temporarily block/turn off illumination and click \textbf{Capture Dark Frame}; restore illumination and confirm \textbf{Dark Sub: ON}.
+    \item Position the green \textbf{Sample ROI} (and optional cyan \textbf{Reference ROI}), then click \textbf{Set R0 + 2D Map}.
+    \item Monitor the live \textbf{Noise $\sigma_{60}(\Delta R/R)$} metric for several minutes to verify baseline stability ($\sigma \lesssim 10^{-4}$).
+    \item Click \textbf{Start CSV Log} (and optionally \textbf{Start Stack} for periodic raw TIFF snapshots every $N$ seconds).
+    \item During deposition, use the one-click \textbf{ALD Event Markers} (\code{Pulse A}, \code{Purge}, \code{Pulse B}, \code{GV Closed}, or custom labels) to annotate exact dosing events directly in the CSV file and on the live plot.
+    \item When complete, click \textbf{Stop CSV Log}, save a final \textbf{TIFF + PNG} snapshot, and review/download files via \textbf{Captures \& Logs}.
+\end{enumerate}
+
+\subsection{Exported File Formats and CSV Schema}
+\begin{table}[H]
+    \centering
+    \caption{Columns recorded in each \code{sor\_log\_YYYYMMDD\_HHMMSS.csv} experiment log.}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Column} & \textbf{Units / Type} & \textbf{Description} \\
+        \midrule
+        \code{timestamp} & ISO-8601 & Local wall-clock timestamp with millisecond precision. \\
+        \code{elapsed\_s} & \si{\second} & Elapsed time since \textbf{Start CSV Log} was clicked. \\
+        \code{r\_sample}, \code{r\_sample\_std} & counts & Dark-corrected mean and spatial standard deviation in Sample ROI. \\
+        \code{r\_ref}, \code{r\_norm} & counts / ratio & Reference ROI mean and active signal ($R_{\text{sample}}$ or $R_{\text{sample}}/R_{\text{ref}}$). \\
+        \code{delta\_R\_over\_R} & dimensionless & Relative differential reflectance $\Delta R/R = (R_{\text{norm}} - R_0)/R_0$. \\
+        \code{noise\_sigma\_60} & dimensionless & Rolling standard deviation of $\Delta R/R$ over the last 60 frames. \\
+        \code{focus\_score} & arb.~units & Live combined Tenengrad + Laplacian focus metric inside Sample ROI. \\
+        \code{exposure\_ms}, \code{gain\_pct} & \si{\milli\second}, \% & Camera exposure and hardware gain at the moment of capture. \\
+        \code{bit\_depth}, \code{temp\_c} & bits, \si{\celsius} & Active ADC bit depth (8 or 12) and IDS camera temperature. \\
+        \code{event\_marker} & string & User-stamped ALD event label (blank on unmarked rows). \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Alongside each CSV log, a companion \code{sor\_meta\_*.json} file records full camera serial number, ROI pixel coordinates, scale calibration ($\mu\text{m/px}$), averaging count, and dark-subtraction state for complete scientific provenance. Snapshots saved via \textbf{Save TIFF + PNG} write an unmodified lossless 16-bit \code{.tiff} (preserving exact 12-bit counts with embedded JSON metadata) plus a quick-view \code{.png}.
+
+% ============================================================================
+% SECTION 8
+% ============================================================================
+\section{Troubleshooting Reference}
+
+\begin{table}[H]
+    \centering
+    \caption{Common IDS camera and software issues and verified solutions.}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.1cm} X@{}}
+        \toprule
+        \textbf{Symptom / Error} & \textbf{Root Cause} & \textbf{Resolution} \\
+        \midrule
+        App opens in \textbf{Demo Mode} (``uEye driver not installed'') & Target PC lacks IDS Software Suite (\code{uEye\_api\_64.dll}). & Install \textbf{IDS Software Suite v4.96.1+} (Windows 64-bit) from IDS, reconnect camera, and click \textbf{Rescan IDS Camera}. \\
+        \code{Error 213} (\code{IS\_DEVICE\_IN\_USE}) or \code{197} (\code{ALREADY\_PAIRED}) & Another app (\textbf{uEye Cockpit} or a duplicate copy of \code{IDS\_SOR\_Microscope.exe}) holds the camera. & Close uEye Cockpit and terminate any extra instances (\code{taskkill /F /IM IDS\_SOR\_Microscope.exe}), wait \SI{2}{\second}, and launch once. \\
+        \code{Error 198}\newline(\code{IS\_SUBNETMASK\_MISMATCH}) & Host adapter uses DHCP/\code{169.254.x.x} or different subnet from camera. & Assign static IP \code{192.168.20.1/24} to the camera's adapter (not the LAN port!), restart adapter + \code{ueye\_eth} (or run \code{fix\_camera\_network.bat} as Admin), and set camera to \code{192.168.20.10/24}. \\
+        \code{Error 184}\newline(\code{IS\_STARTER\_FW\_}\newline\code{UPLOAD\_NEEDED}) & Camera starter firmware version differs from installed IDS Suite. & Handled automatically by v2.0 (\code{IS\_ALLOW\_STARTER\_FW\_UPLOAD}); wait \SIrange{15}{25}{\second} without unplugging power. \\
+        Black image (\code{mean = 0}) & Lens cap on, illumination off, iris closed, or exposure too short. & Remove lens cap, enable illumination, open Navitar iris, and click \textbf{Auto} Exposure (or switch to \textbf{Auto-Contrast Preview}). \\
+        2D-SOR Heatmap stays raw gray & No 2D baseline frame stored yet. & Click \textbf{Set R0 + 2D Map} first, then select \textbf{2D-SOR $\Delta R/R$ Heatmap} and tune the $\pm\%$ scale. \\
+        Browser tab did not open immediately & PyInstaller single-file EXE unpacking. & Wait \SIrange{4}{5}{\second} after a single double-click; if needed, open \code{http://127.0.0.1:8765} manually. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\end{document}

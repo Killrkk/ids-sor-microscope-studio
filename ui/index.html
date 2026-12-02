@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>IDS SOR Microscope Studio</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #f1f4f8;
+      --bg-dark: #0c1118;
+      --panel-light: #ffffff;
+      --panel-dark: #151d28;
+      --panel2-light: #f7f9fc;
+      --panel2-dark: #101720;
+      --border-light: #d3dbe6;
+      --border-dark: #283548;
+      --text-light: #101824;
+      --text-dark: #e9eff7;
+      --muted-light: #526277;
+      --muted-dark: #92a4bc;
+      --brand-light: #0d5bd9;
+      --brand-dark: #58a6ff;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #071220;
+      --ok-light: #137a43;
+      --ok-dark: #3fb950;
+      --warn-light: #b85d00;
+      --warn-dark: #f0a840;
+      --rec-light: #c92a2a;
+      --rec-dark: #ff6b6b;
+      --cyan-light: #007b8a;
+      --cyan-dark: #39d0e8;
+
+      --bg: var(--bg-light);
+      --panel: var(--panel-light);
+      --panel2: var(--panel2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --rec: var(--rec-light);
+      --cyan: var(--cyan-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --panel: var(--panel-dark);
+        --panel2: var(--panel2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --rec: var(--rec-dark);
+        --cyan: var(--cyan-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --panel: light-dark(var(--panel-light), var(--panel-dark));
+        --panel2: light-dark(var(--panel2-light), var(--panel2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --rec: light-dark(var(--rec-light), var(--rec-dark));
+        --cyan: light-dark(var(--cyan-light), var(--cyan-dark));
+      }
+
+      accent-color: var(--brand);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      accent-color: var(--brand);
+      font-size: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-bar img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+    }
+    .brand-bar h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .sub-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+    .dot.demo { background: var(--warn); }
+    .dot.rec { background: var(--rec); }
+
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+      border-bottom: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
+      font-size: 0.84rem;
+      flex-wrap: wrap;
+    }
+    .banner.visible { display: flex; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-wrap {
+      position: relative;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      border: 1px solid var(--border);
+    }
+    #stream {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+    #roiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .diag-grid { grid-template-columns: 1fr; }
+    }
+    canvas.plot {
+      width: 100%;
+      height: 145px;
+      display: block;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+    }
+
+    .focus-bar-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .focus-track {
+      height: 10px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .focus-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 120ms linear;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .metric {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .metric.wide { grid-column: 1 / -1; }
+    .metric .label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric .val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .metric .val.accent { color: var(--brand); }
+    .metric .val.ok { color: var(--ok); }
+    .metric .val.warn { color: var(--warn); }
+    .metric .val.rec { color: var(--rec); }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.81rem;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    button {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--brand); }
+    button.primary {
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: transparent;
+    }
+    button.recording {
+      background: var(--rec);
+      color: #fff;
+      border-color: transparent;
+    }
+    button.ok-active {
+      background: var(--ok);
+      color: #fff;
+      border-color: transparent;
+    }
+    button.danger {
+      border-color: color-mix(in srgb, var(--rec) 60%, var(--border));
+      color: var(--rec);
+    }
+    button.sm {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    #statusToast {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 7px 10px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      word-break: break-word;
+    }
+
+    /* Native Modal Dialogs (modern-web-guidance: dialog) */
+    dialog {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      width: min(640px, calc(100vw - 32px));
+      max-height: calc(100vh - 48px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: rgba(8, 12, 18, 0.62);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dlg-head h1 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .dlg-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dlg-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    table.file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    table.file-table th, table.file-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.file-table a {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Fallback for older browsers lacking accent-color */
+    @supports not (accent-color: var(--brand)) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(to right, var(--brand) var(--progress, 20%), var(--border) var(--progress, 20%));
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--brand);
+        margin-top: -4px;
+      }
+      input[type="range"]::-moz-range-track {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--border);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--brand);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: none;
+        background: var(--brand);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-bar">
+      <img src="/icon.png" alt="" width="28" height="28">
+      <div>
+        <h1>IDS SOR Microscope Studio <span class="sub-tag" id="verTag">v2.0</span></h1>
+        <div class="sub-tag">Operando ALD &amp; 2D Surface Optical Reflectometry</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="pill"><span id="connDot" class="dot"></span><span id="sensorMeta">Connecting...</span></span>
+      <span class="pill" id="fpsBadge">-- fps</span>
+      <span class="pill" id="tempBadge" style="display:none;">-- &deg;C</span>
+      <button type="button" class="sm" id="btnOpenCameraDlg">Camera &amp; Hardware</button>
+      <button type="button" class="sm" id="btnOpenCalDlg">Calibration</button>
+      <button type="button" class="sm" id="btnOpenFilesDlg">Captures &amp; Logs</button>
+      <button type="button" class="sm danger" id="btnShutdown">Quit App</button>
+    </div>
+  </header>
+
+  <div class="banner" id="modeBanner">
+    <span id="bannerText">Demo Simulator Mode active.</span>
+    <div class="btn-row">
+      <button type="button" class="sm primary" id="btnDemoPulse">+ Simulate ALD Pulse (+0.4% &Delta;R/R)</button>
+      <button type="button" class="sm" id="btnBannerRescan">Rescan IDS Camera</button>
+      <a href="https://en.ids-imaging.com/download-ueye.html" target="_blank" rel="noopener" style="color:var(--brand); font-weight:600; align-self:center; font-size:0.8rem;">IDS Driver Download</a>
+    </div>
+  </div>
+
+  <main>
+    <div class="stage-col">
+      <section class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="displayMode" style="font-size:0.8rem; font-weight:600;">View:</label>
+            <select id="displayMode">
+              <option value="raw">Raw Grayscale</option>
+              <option value="stretch">Auto-Contrast Preview</option>
+              <option value="sor2d">2D-SOR &Delta;R/R Heatmap</option>
+              <option value="saturation">Saturation / Clipping Check</option>
+              <option value="inferno">False Color (Inferno)</option>
+              <option value="viridis">False Color (Viridis)</option>
+            </select>
+            <span id="sorRangeWrap" style="display:none; align-items:center; gap:5px; font-size:0.8rem;">
+              <label for="sorRange">&plusmn;%</label>
+              <select id="sorRange">
+                <option value="0.25">0.25%</option>
+                <option value="0.5">0.5%</option>
+                <option value="1">1%</option>
+                <option value="2" selected>2%</option>
+                <option value="5">5%</option>
+                <option value="10">10%</option>
+              </select>
+            </span>
+          </div>
+
+          <div class="toolbar-group">
+            <label class="check-row"><input type="radio" name="dragTarget" value="sample" checked> <span style="color:var(--ok); font-weight:650;">Drag Sample ROI</span></label>
+            <label class="check-row"><input type="radio" name="dragTarget" value="ref"> <span style="color:var(--cyan); font-weight:650;">Drag Ref ROI</span></label>
+            <label class="check-row"><input type="checkbox" id="crossCheck"><span>Crosshair</span></label>
+            <label class="check-row"><input type="checkbox" id="scaleCheck" checked><span>Scale Bar</span></label>
+            <button type="button" class="sm" id="btnResetRois">Reset ROIs</button>
+          </div>
+        </div>
+
+        <div class="stage-wrap" id="stageWrap">
+          <img id="stream" src="/stream.mjpg" alt="Live IDS microscope feed">
+          <canvas id="roiCanvas"></canvas>
+        </div>
+
+        <div class="stage-footer">
+          <span id="roiCoords">Sample ROI: -- | Hover image to inspect coordinates</span>
+          <span id="calibInfo">Scale: 0.50 &mu;m/px</span>
+        </div>
+      </section>
+
+      <div class="diag-grid">
+        <section class="card">
+          <h2>
+            <span>Operando Reflectance Trace</span>
+            <select id="chartWindow" style="padding:2px 6px; font-size:0.74rem;">
+              <option value="30">Last 30 s</option>
+              <option value="120" selected>Last 2 min</option>
+              <option value="600">Last 10 min</option>
+              <option value="0">All</option>
+            </select>
+          </h2>
+          <canvas id="tsChart" class="plot" width="460" height="145"></canvas>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>Intensity Histogram</span>
+            <span id="satLabel" style="font-size:0.74rem; font-weight:700;">Sat: 0.0%</span>
+          </h2>
+          <canvas id="histChart" class="plot" width="260" height="145"></canvas>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>ROI Profile &amp; Focus Assist</span>
+            <button type="button" class="sm" id="btnResetFocus">Reset Peak</button>
+          </h2>
+          <canvas id="profChart" class="plot" width="260" height="102" style="height:102px;"></canvas>
+          <div class="focus-bar-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-variant-numeric:tabular-nums;">
+              <span>Sharpness: <strong id="focusCur">--</strong></span>
+              <span>Peak: <strong id="focusPeak">--</strong></span>
+            </div>
+            <div class="focus-track"><div class="focus-fill" id="focusFill"></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Operando SOR Metrics</h2>
+        <div class="metric-grid">
+          <div class="metric wide">
+            <div class="label">Differential Reflectance &Delta;R / R</div>
+            <div class="val accent" id="valDrr">Press "Set Baseline R0"</div>
+          </div>
+          <div class="metric">
+            <div class="label">Sample ROI R</div>
+            <div class="val ok" id="valSample">--</div>
+          </div>
+          <div class="metric">
+            <div class="label">Noise &sigma;<sub>60</sub> (&Delta;R/R)</div>
+            <div class="val" id="valNoise">--</div>
+          </div>
+          <div class="metric">
+            <div class="label">Ref ROI / R0</div>
+            <div class="val" id="valRefR0">--</div>
+          </div>
+          <div class="metric">
+            <div class="label">Frame Min / Max</div>
+            <div class="val" id="valMinMax">--</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sensor &amp; Optical Conditioning</h2>
+
+        <div class="btn-grid-2" style="margin-bottom:10px;">
+          <div class="field" style="margin:0;">
+            <label for="bitDepth" style="font-size:0.76rem; color:var(--muted); font-weight:600;">Bit Depth</label>
+            <select id="bitDepth">
+              <option value="8">8-bit (0-255)</option>
+              <option value="12">12-bit (0-4095)</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="avgFrames" style="font-size:0.76rem; color:var(--muted); font-weight:600;">Frame Averaging</label>
+            <select id="avgFrames">
+              <option value="1">1&times; (Fast)</option>
+              <option value="2">2&times;</option>
+              <option value="4">4&times;</option>
+              <option value="8">8&times; (Low Noise)</option>
+              <option value="16">16&times;</option>
+              <option value="32">32&times;</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="expSlider">Exposure (ms)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="expNum" min="0.1" max="500" step="0.5" value="30" style="width:74px;">
+              <button type="button" class="sm primary" id="btnAutoExp">Auto</button>
+            </div>
+          </div>
+          <input type="range" id="expSlider" min="0.5" max="200" step="0.5" value="30">
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="gainSlider">Hardware Gain (%)</label>
+            <span id="gainVal">0%</span>
+          </div>
+          <input type="range" id="gainSlider" min="0" max="100" step="1" value="0">
+        </div>
+
+        <div class="field" style="margin-top:8px;">
+          <label class="check-row">
+            <input type="checkbox" id="useRefCheck">
+            <span>Normalize by Reference ROI (R<sub>sample</sub> / R<sub>ref</sub>)</span>
+          </label>
+        </div>
+
+        <div class="btn-grid-2" style="margin-top:8px;">
+          <button type="button" class="primary" id="btnSetBase">Set R0 + 2D Map</button>
+          <button type="button" id="btnClearBase">Clear Baseline</button>
+          <button type="button" id="btnDarkCap">Capture Dark Frame</button>
+          <button type="button" id="btnDarkToggle">Dark Sub: Off</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>ALD Experiment &amp; Recording</h2>
+
+        <div class="field">
+          <label for="expName" style="font-size:0.76rem; color:var(--muted); font-weight:600;">Experiment / Sample Name</label>
+          <input type="text" id="expName" value="ALD_Run">
+        </div>
+
+        <div class="field">
+          <span style="font-size:0.76rem; color:var(--muted); font-weight:600;">Stamp ALD Event Marker</span>
+          <div class="btn-row">
+            <button type="button" class="sm marker-btn" data-label="Pulse A">Pulse A</button>
+            <button type="button" class="sm marker-btn" data-label="Purge">Purge</button>
+            <button type="button" class="sm marker-btn" data-label="Pulse B">Pulse B</button>
+            <button type="button" class="sm marker-btn" data-label="GV Closed">GV Closed</button>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:4px;">
+            <input type="text" id="customMarker" placeholder="Custom event label..." style="flex:1;">
+            <button type="button" class="sm" id="btnAddMarker">Stamp</button>
+          </div>
+        </div>
+
+        <div class="btn-grid-2" style="margin-top:8px;">
+          <button type="button" class="primary" id="btnSnap">Save TIFF + PNG</button>
+          <button type="button" id="btnLog">Start CSV Log</button>
+        </div>
+        <label class="check-row" style="margin-top:6px;">
+          <input type="checkbox" id="annotSnapCheck">
+          <span>Include ROI &amp; scale bar in PNG snapshot (TIFF stays raw)</span>
+        </label>
+
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:0.78rem; font-weight:600;">Time-Lapse:</span>
+          <input type="number" id="tlInterval" value="5" min="0.5" max="3600" step="0.5" style="width:62px;" aria-label="Time-lapse interval seconds">
+          <span style="font-size:0.78rem; color:var(--muted);">s</span>
+          <select id="tlFormat" aria-label="Time-lapse format">
+            <option value="tiff">TIFF</option>
+            <option value="png">PNG</option>
+          </select>
+          <button type="button" class="sm" id="btnTimelapse" style="margin-left:auto;">Start Stack</button>
+        </div>
+      </section>
+
+      <div id="statusToast">Ready.</div>
+    </aside>
+  </main>
+
+  <!-- Camera & Hardware Diagnostics Modal -->
+  <dialog id="cameraDlg" closedby="any" aria-labelledby="cameraDlgTitle">
+    <div class="dlg-head">
+      <h1 id="cameraDlgTitle">Camera &amp; Hardware Diagnostics</h1>
+      <form method="dialog"><button type="submit" value="close" class="sm">Close</button></form>
+    </div>
+    <div class="dlg-body">
+      <div id="hwSummary" style="font-size:0.85rem; line-height:1.55;"></div>
+      <div class="field">
+        <label for="camSelect">Detected IDS Cameras</label>
+        <div style="display:flex; gap:8px;">
+          <select id="camSelect" style="flex:1;"></select>
+          <button type="button" class="primary" id="btnConnectCam" autofocus>Connect / Rescan</button>
+          <button type="button" id="btnForceDemo">Demo Mode</button>
+        </div>
+      </div>
+      <div class="btn-grid-2">
+        <div class="field">
+          <label for="fpsInput">Target Frame Rate (fps)</label>
+          <input type="number" id="fpsInput" min="1" max="40" step="1" value="15">
+        </div>
+        <div class="field">
+          <label for="pclkInput">Pixel Clock (MHz)</label>
+          <input type="number" id="pclkInput" min="10" max="120" step="2" value="40">
+        </div>
+      </div>
+      <button type="button" id="btnApplyHw">Apply Camera Timing</button>
+    </div>
+    <div class="dlg-foot">
+      <form method="dialog"><button type="submit" value="done" class="primary">Done</button></form>
+    </div>
+  </dialog>
+
+  <!-- Calibration & Scale Bar Modal -->
+  <dialog id="calDlg" closedby="any" aria-labelledby="calDlgTitle">
+    <div class="dlg-head">
+      <h1 id="calDlgTitle">Optical Scale &amp; Viewport Calibration</h1>
+      <form method="dialog"><button type="submit" value="close" class="sm">Close</button></form>
+    </div>
+    <div class="dlg-body">
+      <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+        Enter the spatial calibration (&mu;m per sensor pixel) for your Navitar zoom setting so the live scale bar and TIFF metadata record accurate physical dimensions. (For the IDS UI-5260CP-M Sony IMX249 sensor, physical pixel pitch is 5.86 &mu;m, so &mu;m/px = 5.86 / total optical magnification.)
+      </p>
+      <div class="btn-grid-2">
+        <div class="field">
+          <label for="magCalc">Total Optical Magnification (&times;)</label>
+          <input type="number" id="magCalc" min="0.1" max="500" step="0.1" value="11.72" autofocus>
+        </div>
+        <div class="field">
+          <label for="umPerPxInput">Calibration (&mu;m / pixel)</label>
+          <input type="number" id="umPerPxInput" min="0.001" max="500" step="0.01" value="0.50">
+        </div>
+      </div>
+      <button type="button" class="primary" id="btnApplyCal">Apply Scale Calibration</button>
+    </div>
+    <div class="dlg-foot">
+      <form method="dialog"><button type="submit" value="done">Done</button></form>
+    </div>
+  </dialog>
+
+  <!-- Saved Captures & Logs Modal -->
+  <dialog id="filesDlg" closedby="any" aria-labelledby="filesDlgTitle">
+    <div class="dlg-head">
+      <h1 id="filesDlgTitle">Saved Captures &amp; Experiment Logs</h1>
+      <form method="dialog"><button type="submit" value="close" class="sm">Close</button></form>
+    </div>
+    <div class="dlg-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="dataDirLabel" style="font-size:0.8rem; color:var(--muted); word-break:break-all;"></span>
+        <button type="button" class="sm" id="btnRefreshFiles" autofocus>Refresh</button>
+      </div>
+      <table class="file-table">
+        <thead><tr><th>File</th><th>Size</th><th>Modified</th><th>Action</th></tr></thead>
+        <tbody id="filesTbody"><tr><td colspan="4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="dlg-foot">
+      <form method="dialog"><button type="submit" value="done" class="primary">Done</button></form>
+    </div>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const expSlider = $("expSlider");
+    const expNum = $("expNum");
+    const gainSlider = $("gainSlider");
+    const gainVal = $("gainVal");
+    const stageWrap = $("stageWrap");
+    const streamImg = $("stream");
+    const roiCanvas = $("roiCanvas");
+    const toast = $("statusToast");
+
+    let camW = 1936, camH = 1216;
+    let sampleRoi = [768, 408, 1168, 808];
+    let refRoi = [140, 140, 420, 420];
+    let useRefRoi = false;
+    let dragStart = null;
+    let editingControl = false;
+    let latestState = null;
+
+    async function postJSON(url, payload = {}) {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return r.json();
+    }
+
+    function syncRangeFallback(el) {
+      if (!CSS.supports("accent-color", "auto")) {
+        const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+        el.style.setProperty("--progress", `${pct}%`);
+      }
+    }
+
+    // Progressive light-dismiss fallback for browsers without native <dialog closedby="any">
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dlg); });
+        dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+      }
+    }
+
+    for (const dlg of document.querySelectorAll("dialog")) {
+      dlg.addEventListener("close", () => { dlg.returnValue = ""; });
+    }
+
+    // Modal triggers
+    $("btnOpenCameraDlg").addEventListener("click", () => {
+      if (latestState) populateHardwareDialog(latestState);
+      $("cameraDlg").showModal();
+    });
+    $("btnOpenCalDlg").addEventListener("click", () => {
+      if (latestState) {
+        $("umPerPxInput").value = latestState.um_per_px;
+        $("magCalc").value = (5.86 / Math.max(0.001, latestState.um_per_px)).toFixed(2);
+      }
+      $("calDlg").showModal();
+    });
+    $("btnOpenFilesDlg").addEventListener("click", () => {
+      refreshFiles();
+      $("filesDlg").showModal();
+    });
+
+    $("magCalc").addEventListener("input", () => {
+      const m = Number($("magCalc").value);
+      if (m > 0) $("umPerPxInput").value = (5.86 / m).toFixed(3);
+    });
+    $("btnApplyCal").addEventListener("click", async () => {
+      const val = Number($("umPerPxInput").value);
+      if (val > 0) {
+        await postJSON("/api/settings", { um_per_px: val });
+        toast.textContent = `Scale calibrated to ${val.toFixed(3)} um/px.`;
+        $("calDlg").close();
+      }
+    });
+
+    function populateHardwareDialog(s) {
+      $("hwSummary").innerHTML = `
+        <strong>Mode:</strong> ${s.mode === "live" ? "Live IDS Camera" : "Offline Demo Simulator"}<br>
+        <strong>Status:</strong> ${s.status_note}<br>
+        <strong>Sensor:</strong> ${s.sensor} (${s.width} &times; ${s.height}, ${s.bit_depth}-bit)<br>
+        <strong>Serial:</strong> ${s.serial} | <strong>IP:</strong> ${s.ip || "N/A"} | <strong>Link:</strong> ${s.link_speed_mbps || 0} Mbps<br>
+        <strong>IDS uEye Driver:</strong> ${s.driver_available ? "Installed" : "Not detected (install IDS Software Suite)"}
+      `;
+      const sel = $("camSelect");
+      sel.innerHTML = "";
+      if (s.cameras && s.cameras.length) {
+        for (const c of s.cameras) {
+          const opt = document.createElement("option");
+          opt.value = c.device_id;
+          opt.textContent = `${c.model} (S/N ${c.serial}, DevID ${c.device_id})`;
+          if (c.device_id === s.selected_device_id) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      } else {
+        const opt = document.createElement("option");
+        opt.value = "0";
+        opt.textContent = "No physical IDS cameras detected";
+        sel.appendChild(opt);
+      }
+      $("fpsInput").value = s.target_fps;
+      $("pclkInput").value = s.pixel_clock;
+    }
+
+    $("btnConnectCam").addEventListener("click", async () => {
+      toast.textContent = "Rescanning IDS cameras...";
+      const res = await postJSON("/api/camera/rescan", { device_id: Number($("camSelect").value) || 0, demo_only: false });
+      toast.textContent = res.status_note || "Rescan complete.";
+      await pollState();
+      if (latestState) populateHardwareDialog(latestState);
+    });
+    $("btnForceDemo").addEventListener("click", async () => {
+      const res = await postJSON("/api/camera/rescan", { demo_only: true });
+      toast.textContent = res.status_note;
+      await pollState();
+      if (latestState) populateHardwareDialog(latestState);
+    });
+    $("btnBannerRescan").addEventListener("click", async () => {
+      toast.textContent = "Rescanning IDS cameras...";
+      const res = await postJSON("/api/camera/rescan", { device_id: 0, demo_only: false });
+      toast.textContent = res.status_note;
+    });
+    $("btnDemoPulse").addEventListener("click", async () => {
+      await postJSON("/api/demo/pulse", { delta_pct: 0.4 });
+      await postJSON("/api/marker", { label: "Sim ALD Pulse" });
+      toast.textContent = "Simulated +0.4% ALD reflectance step.";
+    });
+    $("btnApplyHw").addEventListener("click", async () => {
+      await postJSON("/api/settings", {
+        target_fps: Number($("fpsInput").value),
+        pixel_clock: Number($("pclkInput").value),
+      });
+      toast.textContent = "Camera timing updated.";
+    });
+
+    async function refreshFiles() {
+      const res = await (await fetch("/api/files")).json();
+      $("dataDirLabel").textContent = `Folder: ${res.data_dir}`;
+      const tb = $("filesTbody");
+      if (!res.files.length) {
+        tb.innerHTML = '<tr><td colspan="4">No snapshots or logs saved yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = res.files.map((f) => `
+        <tr>
+          <td>${f.path}</td>
+          <td>${f.size_kb} KB</td>
+          <td>${f.mtime}</td>
+          <td><a href="/files/${encodeURIComponent(f.path)}">Download</a></td>
+        </tr>
+      `).join("");
+    }
+    $("btnRefreshFiles").addEventListener("click", refreshFiles);
+
+    $("btnShutdown").addEventListener("click", async () => {
+      toast.textContent = "Releasing camera and shutting down server...";
+      await postJSON("/api/shutdown");
+      document.body.innerHTML = '<div style="padding:40px; text-align:center; font-family:system-ui;"><h2>IDS SOR Microscope Studio Stopped</h2><p>The camera has been released cleanly. You may close this browser tab.</p></div>';
+    });
+
+    // Settings controls
+    let settingsTimer = null;
+    function sendSettings(obj, debounce = false) {
+      clearTimeout(settingsTimer);
+      if (debounce) {
+        settingsTimer = setTimeout(() => postJSON("/api/settings", obj), 60);
+      } else {
+        postJSON("/api/settings", obj);
+      }
+    }
+
+    expSlider.addEventListener("input", () => {
+      editingControl = true;
+      expNum.value = Number(expSlider.value).toFixed(1);
+      syncRangeFallback(expSlider);
+      sendSettings({ exposure_ms: Number(expSlider.value) }, true);
+    });
+    expSlider.addEventListener("change", () => { editingControl = false; });
+    expNum.addEventListener("change", () => {
+      const v = Number(expNum.value);
+      expSlider.value = v;
+      syncRangeFallback(expSlider);
+      sendSettings({ exposure_ms: v });
+    });
+
+    gainSlider.addEventListener("input", () => {
+      editingControl = true;
+      gainVal.textContent = `${gainSlider.value}%`;
+      syncRangeFallback(gainSlider);
+      sendSettings({ gain: Number(gainSlider.value) }, true);
+    });
+    gainSlider.addEventListener("change", () => { editingControl = false; });
+
+    $("bitDepth").addEventListener("change", () => sendSettings({ bit_depth: Number($("bitDepth").value) }));
+    $("avgFrames").addEventListener("change", () => sendSettings({ avg_frames: Number($("avgFrames").value) }));
+    $("displayMode").addEventListener("change", () => {
+      const mode = $("displayMode").value;
+      $("sorRangeWrap").style.display = mode === "sor2d" ? "inline-flex" : "none";
+      sendSettings({ display_mode: mode });
+      if (mode === "sor2d" && latestState && !latestState.has_2d_baseline) {
+        toast.textContent = 'Tip: Click "Set R0 + 2D Map" to capture a 2D baseline frame for the heatmap.';
+      }
+    });
+    $("sorRange").addEventListener("change", () => sendSettings({ sor_range_pct: Number($("sorRange").value) }));
+    $("crossCheck").addEventListener("change", () => sendSettings({ show_crosshair: $("crossCheck").checked }));
+    $("scaleCheck").addEventListener("change", () => sendSettings({ show_scalebar: $("scaleCheck").checked }));
+    $("useRefCheck").addEventListener("change", () => {
+      useRefRoi = $("useRefCheck").checked;
+      sendSettings({ use_ref_roi: useRefRoi });
+      drawRoiOverlay();
+    });
+    $("expName").addEventListener("change", () => sendSettings({ experiment_name: $("expName").value }));
+
+    $("btnAutoExp").addEventListener("click", async () => {
+      toast.textContent = "Running one-shot Auto-Exposure...";
+      const res = await postJSON("/api/auto_exposure");
+      expSlider.value = res.exposure_ms;
+      expNum.value = res.exposure_ms;
+      syncRangeFallback(expSlider);
+      toast.textContent = `Auto-Exposure converged to ${res.exposure_ms} ms.`;
+    });
+
+    $("btnSetBase").addEventListener("click", async () => {
+      const res = await postJSON("/api/baseline", { action: "set" });
+      toast.textContent = `Baseline captured (R0 = ${Number(res.r0).toFixed(4)}) + 2D reference frame stored.`;
+    });
+    $("btnClearBase").addEventListener("click", async () => {
+      await postJSON("/api/baseline", { action: "clear" });
+      toast.textContent = "Baseline cleared.";
+    });
+    $("btnDarkCap").addEventListener("click", async () => {
+      toast.textContent = "Averaging 8 frames for Dark-Frame subtraction...";
+      const res = await postJSON("/api/dark_frame", { action: "capture" });
+      toast.textContent = `Dark frame captured (mean = ${res.dark_mean}) and enabled.`;
+    });
+    $("btnDarkToggle").addEventListener("click", async () => {
+      const res = await postJSON("/api/dark_frame", { action: "toggle" });
+      toast.textContent = res.has_dark ? `Dark subtraction ${res.use_dark ? "enabled" : "disabled"}.` : "Capture a dark frame first.";
+    });
+    $("btnResetFocus").addEventListener("click", () => postJSON("/api/focus_reset"));
+
+    $("btnResetRois").addEventListener("click", () => {
+      sampleRoi = [Math.floor(camW / 2 - 200), Math.floor(camH / 2 - 200), Math.floor(camW / 2 + 200), Math.floor(camH / 2 + 200)];
+      refRoi = [Math.max(20, Math.floor(camW / 12)), Math.max(20, Math.floor(camH / 12)), Math.max(180, Math.floor(camW / 4)), Math.max(180, Math.floor(camH / 4))];
+      sendSettings({ sample_roi: sampleRoi, ref_roi: refRoi });
+      drawRoiOverlay();
+    });
+
+    for (const btn of document.querySelectorAll(".marker-btn")) {
+      btn.addEventListener("click", async () => {
+        const res = await postJSON("/api/marker", { label: btn.dataset.label });
+        toast.textContent = `Stamped marker "${res.label}" at t = ${res.t}s.`;
+      });
+    }
+    $("btnAddMarker").addEventListener("click", async () => {
+      const lbl = $("customMarker").value.trim() || "Event";
+      const res = await postJSON("/api/marker", { label: lbl });
+      $("customMarker").value = "";
+      toast.textContent = `Stamped marker "${res.label}" at t = ${res.t}s.`;
+    });
+
+    $("btnSnap").addEventListener("click", async () => {
+      const res = await postJSON("/api/snapshot", { save_tiff: true, annotated: $("annotSnapCheck").checked });
+      toast.textContent = `Saved: ${res.files.join(" , ")}`;
+    });
+    $("btnLog").addEventListener("click", async () => {
+      const res = await postJSON("/api/log");
+      toast.textContent = res.logging ? `CSV logging started -> ${res.log_path}` : `CSV log saved (${res.log_rows} rows) -> ${res.log_path}`;
+    });
+    $("btnTimelapse").addEventListener("click", async () => {
+      const res = await postJSON("/api/timelapse", {
+        interval_s: Number($("tlInterval").value),
+        format: $("tlFormat").value,
+      });
+      toast.textContent = res.timelapse_active ? `Time-lapse stack started (${res.timelapse_interval_s}s) -> ${res.timelapse_dir}` : `Time-lapse stopped (${res.timelapse_count} frames saved).`;
+    });
+
+    // Interactive Dual-ROI Dragging
+    function activeDragTarget() {
+      const el = document.querySelector('input[name="dragTarget"]:checked');
+      return el ? el.value : "sample";
+    }
+    function clientToSensor(e) {
+      const rect = streamImg.getBoundingClientRect();
+      const x = Math.max(0, Math.min(camW - 1, Math.round(((e.clientX - rect.left) / rect.width) * camW)));
+      const y = Math.max(0, Math.min(camH - 1, Math.round(((e.clientY - rect.top) / rect.height) * camH)));
+      return [x, y];
+    }
+    stageWrap.addEventListener("pointerdown", (e) => {
+      dragStart = clientToSensor(e);
+      stageWrap.setPointerCapture(e.pointerId);
+    });
+    stageWrap.addEventListener("pointermove", (e) => {
+      const [x, y] = clientToSensor(e);
+      if (!dragStart) {
+        $("roiCoords").textContent = `Sample ROI: [${sampleRoi.join(", ")}] | Cursor: (${x}, ${y}) px`;
+        return;
+      }
+      const [x0, y0] = dragStart;
+      if (Math.abs(x - x0) > 16 && Math.abs(y - y0) > 16) {
+        const box = [Math.min(x0, x), Math.min(y0, y), Math.max(x0, x), Math.max(y0, y)];
+        if (activeDragTarget() === "ref") {
+          refRoi = box;
+        } else {
+          sampleRoi = box;
+        }
+        drawRoiOverlay();
+      }
+    });
+    stageWrap.addEventListener("pointerup", () => {
+      if (!dragStart) return;
+      dragStart = null;
+      if (activeDragTarget() === "ref") {
+        sendSettings({ ref_roi: refRoi });
+      } else {
+        sendSettings({ sample_roi: sampleRoi });
+      }
+    });
+
+    function drawRoiOverlay() {
+      const rect = streamImg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      roiCanvas.width = rect.width;
+      roiCanvas.height = rect.height;
+      const ctx = roiCanvas.getContext("2d");
+      ctx.clearRect(0, 0, roiCanvas.width, roiCanvas.height);
+      const sx = rect.width / camW;
+      const sy = rect.height / camH;
+
+      // Sample ROI (Green)
+      const [x0, y0, x1, y1] = sampleRoi;
+      ctx.strokeStyle = "#3fb950";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x0 * sx, y0 * sy, (x1 - x0) * sx, (y1 - y0) * sy);
+      ctx.fillStyle = "#3fb950";
+      ctx.font = "bold 11px system-ui, sans-serif";
+      ctx.fillText("SAMPLE", x0 * sx + 4, Math.max(12, y0 * sy - 4));
+
+      // Reference ROI (Cyan)
+      if (useRefRoi || activeDragTarget() === "ref") {
+        const [rx0, ry0, rx1, ry1] = refRoi;
+        ctx.strokeStyle = "#39d0e8";
+        ctx.lineWidth = 2;
+        ctx.setLineDash(useRefRoi ? [] : [5, 4]);
+        ctx.strokeRect(rx0 * sx, ry0 * sy, (rx1 - rx0) * sx, (ry1 - ry0) * sy);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#39d0e8";
+        ctx.fillText("REF", rx0 * sx + 4, Math.max(12, ry0 * sy - 4));
+      }
+    }
+
+    function cssVar(name, fallback) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    }
+
+    function drawTimeSeries(history, markers, hasR0) {
+      const c = $("tsChart");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!history || history.length < 2) return;
+
+      const tMin = history[0].t;
+      const tMax = Math.max(tMin + 0.1, history[history.length - 1].t);
+      const vals = history.map((p) => (hasR0 && p.drr !== null ? p.drr * 100.0 : p.r));
+      let minV = Math.min(...vals), maxV = Math.max(...vals);
+      if (maxV - minV < 1e-6) { minV -= 0.1; maxV += 0.1; }
+      const padL = 52, padR = 10, padT = 18, padB = 18;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      // Subtle grid
+      ctx.strokeStyle = cssVar("--border", "#333");
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 2; g++) {
+        const gy = padT + (g / 2) * ph;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+      }
+
+      // Event marker vertical lines
+      if (markers && markers.length) {
+        ctx.strokeStyle = cssVar("--warn", "#f0a840");
+        ctx.fillStyle = cssVar("--warn", "#f0a840");
+        ctx.font = "10px system-ui, sans-serif";
+        for (const m of markers) {
+          if (m.t < tMin || m.t > tMax) continue;
+          const mx = padL + ((m.t - tMin) / (tMax - tMin)) * pw;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, h - padB); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillText(m.label.slice(0, 12), Math.min(w - 58, mx + 3), padT + 10);
+        }
+      }
+
+      // Trace line
+      ctx.strokeStyle = cssVar("--brand", "#58a6ff");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      history.forEach((p, idx) => {
+        const x = padL + ((p.t - tMin) / (tMax - tMin)) * pw;
+        const v = vals[idx];
+        const y = padT + (1 - (v - minV) / (maxV - minV)) * ph;
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = cssVar("--muted", "#888");
+      ctx.font = "10px system-ui, sans-serif";
+      const unit = hasR0 ? "%" : "";
+      ctx.fillText(`${maxV.toFixed(hasR0 ? 3 : 1)}${unit}`, 4, padT + 8);
+      ctx.fillText(`${minV.toFixed(hasR0 ? 3 : 1)}${unit}`, 4, h - padB);
+      ctx.fillText(hasR0 ? "Delta R / R (%)" : "Sample ROI Mean R", padL, 12);
+    }
+
+    function drawHistogram(bins, satPct) {
+      const c = $("histChart");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!bins || !bins.length) return;
+      const maxBin = Math.max(1, ...bins);
+      const bw = w / bins.length;
+      const brand = cssVar("--brand", "#58a6ff");
+      const rec = cssVar("--rec", "#ff6b6b");
+      bins.forEach((cnt, i) => {
+        const bh = (Math.log1p(cnt) / Math.log1p(maxBin)) * (h - 14);
+        ctx.fillStyle = (i >= bins.length - 2 && satPct > 0.2) ? rec : brand;
+        ctx.fillRect(i * bw, h - bh, Math.max(1, bw - 1), bh);
+      });
+    }
+
+    function drawProfile(pts, maxVal) {
+      const c = $("profChart");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!pts || pts.length < 2) return;
+      ctx.strokeStyle = cssVar("--ok", "#3fb950");
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      pts.forEach((v, idx) => {
+        const x = (idx / (pts.length - 1)) * w;
+        const y = h - 6 - (Math.min(maxVal, Math.max(0, v)) / Math.max(1, maxVal)) * (h - 12);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    async function pollState() {
+      try {
+        const winS = $("chartWindow").value;
+        const s = await (await fetch(`/api/state?window=${winS}`)).json();
+        latestState = s;
+        camW = s.width;
+        camH = s.height;
+        useRefRoi = s.use_ref_roi;
+
+        if (!dragStart) {
+          sampleRoi = s.sample_roi;
+          refRoi = s.ref_roi;
+          drawRoiOverlay();
+        }
+
+        $("verTag").textContent = `v${s.app_version}`;
+        $("sensorMeta").textContent = `${s.sensor} (${s.width}x${s.height}, ${s.bit_depth}-bit)`;
+        $("fpsBadge").textContent = `${s.fps.toFixed(1)} fps`;
+        if (s.temp_c !== null) {
+          $("tempBadge").style.display = "inline-flex";
+          $("tempBadge").textContent = `${s.temp_c.toFixed(1)} °C`;
+        } else {
+          $("tempBadge").style.display = "none";
+        }
+
+        const banner = $("modeBanner");
+        if (s.mode === "demo") {
+          banner.classList.add("visible");
+          $("bannerText").textContent = s.status_note;
+          $("connDot").className = "dot demo";
+          $("btnDemoPulse").style.display = "inline-block";
+        } else {
+          banner.classList.remove("visible");
+          $("connDot").className = s.logging ? "dot rec" : "dot";
+        }
+
+        // Sync controls when not actively dragging sliders
+        if (!editingControl) {
+          expSlider.min = s.exp_min;
+          expSlider.max = Math.min(250, s.exp_max);
+          expSlider.value = s.exposure_ms;
+          expNum.value = s.exposure_ms;
+          gainSlider.value = s.gain;
+          gainVal.textContent = `${s.gain}%`;
+          syncRangeFallback(expSlider);
+          syncRangeFallback(gainSlider);
+        }
+        $("bitDepth").value = String(s.bit_depth);
+        $("avgFrames").value = String(s.avg_frames);
+        $("displayMode").value = s.display_mode;
+        $("sorRangeWrap").style.display = s.display_mode === "sor2d" ? "inline-flex" : "none";
+        $("useRefCheck").checked = s.use_ref_roi;
+        $("crossCheck").checked = s.show_crosshair;
+        $("scaleCheck").checked = s.show_scalebar;
+        $("calibInfo").textContent = `Scale: ${s.um_per_px.toFixed(3)} µm/px`;
+        if (document.activeElement !== $("expName")) $("expName").value = s.experiment_name;
+
+        // Metrics
+        $("valSample").textContent = `${s.r_sample.toFixed(2)} ± ${s.r_sample_std.toFixed(2)}`;
+        $("valMinMax").textContent = `${s.frame_min} / ${s.frame_max}`;
+        $("valRefR0").textContent = s.use_ref_roi
+          ? `Ref ${s.r_ref.toFixed(1)}`
+          : (s.r0 !== null ? `R0 ${s.r0.toFixed(2)}` : "--");
+        $("valDrr").textContent = s.drr !== null
+          ? `${s.drr >= 0 ? "+" : ""}${(s.drr * 100).toFixed(4)}% (${s.drr.toExponential(2)})`
+          : 'Press "Set R0 + 2D Map"';
+        $("valNoise").textContent = s.noise_sigma !== null ? s.noise_sigma.toExponential(2) : "--";
+
+        $("satLabel").textContent = `Sat: ${s.sat_pct.toFixed(2)}%`;
+        $("satLabel").style.color = s.sat_pct > 0.5 ? cssVar("--rec", "#ff6b6b") : cssVar("--muted", "#888");
+
+        $("focusCur").textContent = s.focus_score.toFixed(1);
+        $("focusPeak").textContent = s.focus_peak.toFixed(1);
+        const fPct = s.focus_peak > 0 ? Math.min(100, (s.focus_score / s.focus_peak) * 100) : 0;
+        $("focusFill").style.width = `${fPct.toFixed(1)}%`;
+
+        $("btnDarkToggle").textContent = `Dark Sub: ${s.use_dark ? "ON" : "Off"}`;
+        $("btnDarkToggle").className = s.use_dark ? "ok-active" : "";
+
+        const btnLog = $("btnLog");
+        if (s.logging) {
+          btnLog.textContent = `Stop CSV (${s.log_rows})`;
+          btnLog.className = "recording";
+        } else {
+          btnLog.textContent = "Start CSV Log";
+          btnLog.className = "";
+        }
+
+        const btnTl = $("btnTimelapse");
+        if (s.timelapse_active) {
+          btnTl.textContent = `Stop (${s.timelapse_count})`;
+          btnTl.className = "sm recording";
+        } else {
+          btnTl.textContent = "Start Stack";
+          btnTl.className = "sm";
+        }
+
+        drawTimeSeries(s.history, s.markers, s.r0 !== null);
+        drawHistogram(s.histogram, s.sat_pct);
+        drawProfile(s.line_profile, s.max_val);
+      } catch (err) {
+        toast.textContent = "Lost connection to IDS SOR Microscope server.";
+      }
+    }
+
+    window.addEventListener("resize", drawRoiOverlay);
+    syncRangeFallback(expSlider);
+    syncRangeFallback(gainSlider);
+    setInterval(pollState, 300);
+    pollState();
+  </script>
+</body>
+</html>

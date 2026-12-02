@@ -1,0 +1,6 @@
+numpy>=1.26.0
+opencv-python>=4.9.0
+tifffile>=2024.1.0
+pyueye>=4.96.0
+pillow>=10.0.0
+pyinstaller>=6.0.0
